@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>סיור תלת-ממדי — דירה 32, בניין 1, פארק אפעל (משפחת קצ'קה)</title>
+<style>
+  :root {
+    --bg-glass: rgba(20, 24, 31, 0.78);
+    --bg-glass-light: rgba(250, 247, 242, 0.92);
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --accent: #c97a53;
+    --accent-hover: #b56740;
+    --gold: #dfc095;
+    --text-light: #f8f6f2;
+    --text-muted: #cbd5e1;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #1a1f26;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-light);
+    touch-action: none;
+  }
+  #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* Top HUD Wrapper (keeps Top Bar + Room Strip stacked cleanly with zero overlap on any width) */
+  #top-hud {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  #top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; pointer-events: none;
+  }
+  .hud-panel {
+    pointer-events: auto;
+    background: var(--bg-glass);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+  }
+  #brand-box { display: flex; align-items: center; gap: 10px; }
+  #brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  #brand-sub { font-size: 12px; color: var(--gold); }
+
+  #action-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    pointer-events: auto; cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255,255,255,0.08);
+    color: #fff; font-size: 13px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, #cf7e56, #b25d36);
+    border-color: rgba(255,255,255,0.28);
+    box-shadow: 0 4px 16px rgba(201, 122, 83, 0.4);
+  }
+  .btn.primary:hover { background: linear-gradient(135deg, #da8961, #c2683f); }
+  .btn.active {
+    background: rgba(223, 192, 149, 0.25);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Quick Room Selector Strip */
+  #room-strip-wrap {
+    display: flex; justify-content: flex-start; pointer-events: none;
+  }
+  #room-strip {
+    pointer-events: auto;
+    display: flex; gap: 6px; overflow-x: auto; max-width: 100%;
+    padding: 6px 8px; border-radius: 12px;
+    background: rgba(20, 24, 31, 0.65);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    scrollbar-width: none;
+  }
+  #room-strip::-webkit-scrollbar { display: none; }
+  .room-chip {
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06); color: #e2e8f0;
+    font-size: 12px; padding: 5px 10px; border-radius: 8px;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .room-chip:hover, .room-chip.current {
+    background: rgba(201, 122, 83, 0.85); color: #fff; border-color: #eab394;
+  }
+
+  /* Compact Guided Tour Mini-Bar (Sleek & Non-Intrusive on Phone & Desktop!) */
+  #tour-card {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px);
+    z-index: 25; max-width: 94vw;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: rgba(18, 22, 28, 0.86);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(223, 192, 149, 0.45);
+    border-radius: 999px; padding: 8px 14px 8px 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.42);
+  }
+  #tour-card.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  #tour-info-col { display: flex; flex-direction: column; min-width: 0; text-align: right; }
+  #tour-title-line { display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
+  #tour-step-badge {
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+    color: var(--gold); background: rgba(223, 192, 149, 0.16);
+    padding: 2px 7px; border-radius: 99px;
+  }
+  #tour-room-name { font-size: 14px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+  #tour-room-area { font-size: 12px; font-weight: 700; color: #f0b28c; flex-shrink: 0; }
+  #tour-room-desc {
+    font-size: 11px; color: #cbd5e1; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 420px; margin-top: 1px;
+  }
+  #tour-controls-row {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0; direction: ltr;
+  }
+  .tour-icon-btn {
+    cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.10); color: #fff;
+    font-size: 14px; font-weight: 700; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .tour-icon-btn:hover, .tour-icon-btn:active { background: rgba(255,255,255,0.24); transform: scale(1.06); }
+  .tour-icon-btn.play-pause {
+    background: linear-gradient(135deg, #cf7e56, #b25d36);
+    border-color: rgba(255,255,255,0.34);
+  }
+  .tour-icon-btn.close-btn { font-size: 13px; background: rgba(255,255,255,0.07); }
+
+  /* Subtle Live Room Indicator in FPS mode */
+  #live-room-pill {
+    position: fixed; bottom: 16px; right: 16px; z-index: 19;
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--border-subtle); border-radius: 12px;
+    padding: 7px 13px; font-size: 13px; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #live-room-pill strong { color: var(--gold); }
+
+  /* Controls Hint Box (Desktop Only) */
+  #controls-hint {
+    position: fixed; bottom: 16px; left: 16px; z-index: 19;
+    background: var(--bg-glass); backdrop-filter: blur(10px);
+    border: 1px solid var(--border-subtle); border-radius: 12px;
+    padding: 8px 13px; font-size: 12px; color: #cbd5e1; line-height: 1.5;
+    pointer-events: auto;
+  }
+
+  /* Dollhouse 2D Floating Labels */
+  #dollhouse-labels {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15; display: none;
+  }
+  #dollhouse-labels.show { display: block; }
+  .dh-label {
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(17, 21, 28, 0.82); color: #fff;
+    border: 1px solid rgba(223, 192, 149, 0.45);
+    padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; pointer-events: auto;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .dh-label:hover {
+    background: rgba(201, 122, 83, 0.95); transform: translate(-50%, -50%) scale(1.07);
+  }
+  .dh-label span { color: var(--gold); font-weight: 700; margin-right: 4px; }
+
+  /* Subtle Auto-Fading Mobile Gesture Toast (Disappears after 4s so zero screen clutter!) */
+  #mobile-toast {
+    display: none;
+    position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%);
+    z-index: 20; white-space: nowrap; pointer-events: none;
+    background: rgba(18, 22, 28, 0.82); backdrop-filter: blur(10px);
+    border: 1px solid rgba(223, 192, 149, 0.4); color: #f8f6f2;
+    font-size: 11.5px; padding: 6px 13px; border-radius: 999px;
+    transition: opacity 0.5s ease;
+  }
+  #mobile-toast.hide { opacity: 0; }
+  #mobile-toast.force-show { display: block; opacity: 1; }
+
+  /* Clean, Uncluttered Mobile Layout */
+  .invert-toggle {
+    pointer-events: auto; cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255,255,255,0.08);
+    color: #fff; font-size: 12.5px; font-weight: 600;
+    padding: 7px 11px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; transition: all 0.18s ease;
+  }
+  .invert-toggle:hover { background: rgba(255,255,255,0.16); }
+  .invert-toggle input {
+    margin: 0; width: 14px; height: 14px;
+    accent-color: #cf7e56; cursor: pointer;
+  }
+  .invert-toggle:has(input:checked) {
+    background: rgba(223, 192, 149, 0.22);
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  @media (max-width: 768px), (pointer: coarse) {
+    #mobile-toast { display: block; }
+  }
+  @media (max-width: 768px) {
+    #brand-box { display: none; }
+    #controls-hint { display: none; }
+    #top-hud { top: 8px; left: 6px; right: 6px; gap: 6px; }
+    #top-bar { justify-content: center; }
+    #action-buttons {
+      padding: 4px 6px; gap: 4px; border-radius: 16px;
+      flex-wrap: wrap; justify-content: center; max-width: 98vw;
+    }
+    .btn { padding: 5px 8px; font-size: 11px; border-radius: 999px; gap: 3px; }
+    .invert-toggle { padding: 5px 8px; font-size: 11px; border-radius: 999px; gap: 4px; }
+    .invert-toggle input { width: 13px; height: 13px; }
+    #room-strip-wrap { justify-content: center; }
+    #room-strip { padding: 4px 6px; gap: 5px; border-radius: 999px; }
+    .room-chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; }
+    body.in-tour #room-strip-wrap { display: none; }
+    body.in-tour #live-room-pill { display: none; }
+    body.in-tour #mobile-toast { display: none; }
+    #live-room-pill { bottom: 10px; right: 10px; font-size: 11px; padding: 5px 10px; border-radius: 999px; }
+    #tour-card {
+      bottom: 10px; padding: 6px 10px 6px 8px; gap: 8px; max-width: 96vw;
+    }
+    #tour-room-desc { display: none; }
+    #tour-room-name { font-size: 12.5px; max-width: 34vw; }
+    #tour-room-area { font-size: 11px; }
+    #tour-step-badge { font-size: 10px; padding: 2px 6px; }
+    .tour-icon-btn { width: 31px; height: 31px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="dollhouse-labels"></div>
+
+<!-- Top HUD (Top Control Bar + Quick Room Jump Strip) -->
+<div id="top-hud">
+  <div id="top-bar">
+    <div id="brand-box" class="hud-panel">
+      <div>
+        <div id="brand-title">פארק אפעל · בניין 1 · דירה 32</div>
+        <div id="brand-sub">סיור תלת-ממדי אינטראקטיבי בקנה מידה 1:1 (משפחת קצ'קה)</div>
+      </div>
+    </div>
+    <div id="action-buttons" class="hud-panel">
+      <button id="btn-start-tour" class="btn primary">▶ סיור</button>
+      <button id="btn-dollhouse" class="btn">🏠 בית בובות</button>
+      <button id="btn-fps" class="btn active">🚶 הליכה</button>
+      <button id="btn-shutters" class="btn" title="הורדה / העלאה של תריסי הגלילה בכל החלונות">🪟 תריסים</button>
+      <button id="btn-night-mode" class="btn" title="מעבר בין מצב יום למצב לילה (תאורת בית בלבד)">🌙 לילה</button>
+      <label class="invert-toggle" title="היפוך כיוון הזזת המבט בגרירה (אינברט)">
+        <input type="checkbox" id="chk-invert-look" />
+        <span>אינברט</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Quick Room Jump Strip -->
+  <div id="room-strip-wrap">
+    <div id="room-strip"></div>
+  </div>
+</div>
+
+<!-- Compact Guided Tour Mini-Bar -->
+<div id="tour-card">
+  <div id="tour-info-col">
+    <div id="tour-title-line">
+      <span id="tour-step-badge">1/11</span>
+      <span id="tour-room-name">מבואת כניסה</span>
+      <span id="tour-room-area">8.3 מ"ר</span>
+    </div>
+    <div id="tour-room-desc">ארון כניסה 460 ס"מ בנגרות אישית וריצוף Columbia Pearl 100×100</div>
+  </div>
+  <div id="tour-controls-row">
+    <button id="btn-tour-prev" class="tour-icon-btn" title="הקודם" aria-label="הקודם">⏮</button>
+    <button id="btn-tour-pause" class="tour-icon-btn play-pause" title="השהה / המשך" aria-label="השהה או המשך">⏸</button>
+    <button id="btn-tour-next" class="tour-icon-btn" title="הבא" aria-label="הבא">⏭</button>
+    <button id="btn-tour-stop" class="tour-icon-btn close-btn" title="סיום סיור" aria-label="סיום סיור">✕</button>
+  </div>
+</div>
+
+<!-- Auto-Fading Mobile Gesture Hint -->
+<div id="mobile-toast">👆 גרור למבט 360° מלא · הקש (או הקשה כפולה) על הרצפה להליכה</div>
+
+<!-- Live Room Readout -->
+<div id="live-room-pill">מיקום: <strong id="current-room-label">מבואת כניסה (8.3 מ"ר)</strong></div>
+
+<!-- Desktop Controls Hint -->
+<div id="controls-hint">
+  <strong>תנועה:</strong> W A S D / חצים או לחיצה כפולה על הרצפה · <strong>סיבוב מבט:</strong> Q / E או גרירת עכבר · <strong>בית בובות:</strong> סיבוב בגרירה / Q E וזום בגלגלת
+</div>
+
+<!-- THREE_BUNDLE_PLACEHOLDER -->
+<script>
+(function() {
+  'use strict';
+
+  // --- Procedural High-Resolution Architectural Textures ---
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function createTileTexture(opts) {
+    const size = 512;
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = opts.base;
+    ctx.fillRect(0, 0, size, size);
+
+    const cols = opts.cols || 2, rows = opts.rows || 2;
+    const tw = size / cols, th = size / rows;
+    let seed = opts.seed || 42;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const x0 = col * tw, y0 = r * th;
+        const v = (rnd() - 0.5) * (opts.variation || 10);
+        ctx.fillStyle = shiftHex(opts.base, v);
+        ctx.fillRect(x0, y0, tw, th);
+
+        // Subtle stone clouding
+        for (let i = 0; i < (opts.clouds || 18); i++) {
+          const cx = x0 + rnd() * tw, cy = y0 + rnd() * th, rad = 14 + rnd() * (tw * 0.35);
+          const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, rad);
+          g.addColorStop(0, opts.cloudColor || 'rgba(180,170,155,0.11)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x0, y0, tw, th);
+        }
+
+        // Micro-aggregate speckles (for Dolomit White)
+        if (opts.speckles) {
+          for (let s = 0; s < opts.speckles; s++) {
+            ctx.fillStyle = rnd() > 0.5 ? 'rgba(120,122,126,0.16)' : 'rgba(255,255,255,0.22)';
+            ctx.fillRect(x0 + rnd() * tw, y0 + rnd() * th, 1.5 + rnd() * 2.5, 1.5 + rnd() * 2);
+          }
+        }
+
+        // Fine stone veins
+        if (opts.veins) {
+          ctx.strokeStyle = opts.veinColor || 'rgba(150,140,126,0.14)';
+          ctx.lineWidth = 1.1;
+          for (let k = 0; k < opts.veins; k++) {
+            ctx.beginPath();
+            let vx = x0 + rnd() * tw, vy = y0 + rnd() * th;
+            ctx.moveTo(vx, vy);
+            for (let st = 0; st < 4; st++) {
+              vx += (rnd() - 0.35) * 45; vy += (rnd() - 0.35) * 45;
+              ctx.lineTo(vx, vy);
+            }
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = opts.grout || '#d9d2c5';
+        ctx.lineWidth = opts.groutWidth || 2.5;
+        ctx.strokeRect(x0, y0, tw, th);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function createWoodPlankTexture(opts) {
+    const w = 512, h = 512;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = opts.base || '#d4bc9b';
+    ctx.fillRect(0, 0, w, h);
+    const rows = opts.rows || 6;
+    const ph = h / rows;
+    let seed = opts.seed || 101;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+    for (let r = 0; r < rows; r++) {
+      const y0 = r * ph;
+      const offset = (r % 3) * (w / 3);
+      for (let seg = -1; seg < 3; seg++) {
+        const x0 = seg * (w / 2) + offset;
+        const pw = w / 2;
+        ctx.fillStyle = shiftHex(opts.base || '#d4bc9b', (rnd() - 0.5) * 14);
+        ctx.fillRect(x0, y0, pw, ph);
+        // Wood grain lines
+        for (let g = 0; g < 22; g++) {
+          ctx.strokeStyle = rnd() > 0.5 ? 'rgba(115,82,48,0.08)' : 'rgba(255,245,230,0.07)';
+          ctx.lineWidth = 0.8 + rnd() * 1.4;
+          const gy = y0 + rnd() * ph;
+          ctx.beginPath();
+          ctx.moveTo(x0, gy);
+          ctx.bezierCurveTo(x0 + pw * 0.33, gy + (rnd() - 0.5) * 4, x0 + pw * 0.66, gy + (rnd() - 0.5) * 4, x0 + pw, gy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = opts.grout || 'rgba(95,72,48,0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(x0, y0, pw, ph);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(opts.repeatX || 2, opts.repeatY || 2);
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function createTajMahalTexture(rx, ry) {
+    const W = 1024, H = 1024;
+    const c = makeCanvas(W, H);
+    const ctx = c.getContext('2d');
+    // Authentic Taj Mahal Quartzite calibrated for ACES tone-mapping: warm creamy ivory-sand (zero grey blotches!)
+    ctx.fillStyle = '#ddd2be';
+    ctx.fillRect(0, 0, W, H);
+
+    // Seamless diagonal flowing sedimentary quartz strata (periodic in 2*PI across W and H!)
+    const TAU = Math.PI * 2;
+    for (let band = 0; band < 180; band++) {
+      const t = band / 180;
+      const isLight = band % 3 === 0;
+      ctx.strokeStyle = isLight ? 'rgba(248,243,233,0.24)' : (band % 2 === 0 ? 'rgba(198,183,158,0.20)' : 'rgba(220,208,188,0.18)');
+      ctx.lineWidth = 10 + (band % 5) * 6;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 16) {
+        const u = x / W;
+        const wave = Math.sin(u * TAU * 1 + t * TAU) * 34
+                   + Math.sin(u * TAU * 2 - t * TAU * 2) * 16
+                   + Math.cos(u * TAU * 3 + t * 9.0) * 8;
+        const y = ((t * H + u * H * 0.35 + wave) % H + H) % H;
+        if (x === 0 || Math.abs(y - prevY) > H * 0.5) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        var prevY = y;
+      }
+      ctx.stroke();
+    }
+
+    // Delicate champagne-gold, warm taupe-sand & ivory crystalline quartz veins (never dark grey!)
+    const veinSpecs = [
+      [0.12, 1, 'rgba(168,149,122,0.36)', 2.2],
+      [0.29, 2, 'rgba(252,248,240,0.48)', 1.8],
+      [0.47, 1, 'rgba(176,158,131,0.32)', 1.8],
+      [0.64, 2, 'rgba(250,245,235,0.44)', 2.0],
+      [0.81, 1, 'rgba(164,146,119,0.34)', 2.0],
+      [0.93, 2, 'rgba(246,240,228,0.40)', 1.5]
+    ];
+    for (const [yOff, freq, col, lw] of veinSpecs) {
+      for (const wrapShift of [-H, 0, H]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 8) {
+          const u = x / W;
+          const y = wrapShift + yOff * H + u * H * 0.35
+                  + Math.sin(u * TAU * freq + yOff * 11) * 28
+                  + Math.sin(u * TAU * 3 - yOff * 7) * 10
+                  + Math.cos(u * TAU * 5 + yOff * 17) * 4;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(rx || 1, ry || 1);
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function createCombedFlutedTexture(baseHex, stripeHex, stripes, rx, ry) {
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 512, 512);
+    const step = 512 / (stripes || 64);
+    for (let x = 0; x < 512; x += step) {
+      const g = ctx.createLinearGradient(x, 0, x + step, 0);
+      g.addColorStop(0.0, stripeHex);
+      g.addColorStop(0.45, baseHex);
+      g.addColorStop(0.85, shiftHex(baseHex, 6));
+      g.addColorStop(1.0, stripeHex);
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, step, 512);
+    }
+    // Subtle horizontal 60cm tile grout seam along bottom edge
+    ctx.strokeStyle = 'rgba(182,172,158,0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(0, 0, 512, 512);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(rx || 1, ry || 1);
+    return tex;
+  }
+
+  function createWovenFabricTexture(baseHex, rx, ry, seedInit) {
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    let seed = seedInit || 909;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let y = 0; y < 256; y += 4) {
+      for (let x = 0; x < 256; x += 4) {
+        const d = (rnd() - 0.5) * 15 + (((x + y) & 4) ? 4 : -4);
+        ctx.fillStyle = shiftHex(baseHex, d);
+        ctx.fillRect(x, y, 3, 2);
+        ctx.fillStyle = shiftHex(baseHex, -d * 0.7);
+        ctx.fillRect(x + 1, y + 2, 2, 2);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(rx || 8, ry || 8);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createParkGrassTexture() {
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#6f9954';
+    ctx.fillRect(0, 0, 512, 512);
+    let seed = 1234;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * 512, y = rnd() * 512, r = 30 + rnd() * 95;
+      const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(132,172,88,0.28)' : 'rgba(84,126,62,0.24)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+    }
+    for (let s = 0; s < 1200; s++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(155,190,104,0.18)' : 'rgba(65,102,48,0.16)';
+      ctx.fillRect(rnd() * 512, rnd() * 512, 2, 3);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(14, 14);
+    return tex;
+  }
+
+  function createWoodGrainVertical(baseHex, grainRgba) {
+    const c = makeCanvas(256, 512);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 512);
+    let seed = 313;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let i = 0; i < 115; i++) {
+      ctx.strokeStyle = grainRgba || 'rgba(82,58,36,0.11)';
+      ctx.lineWidth = 0.7 + rnd() * 1.6;
+      const x = rnd() * 256;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(x + (rnd() - 0.5) * 8, 170, x + (rnd() - 0.5) * 8, 340, x + (rnd() - 0.5) * 6, 512);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function createWoodGrainHorizontal(baseHex, grainRgba) {
+    const c = makeCanvas(512, 256);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 512, 256);
+    let seed = 6063;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let i = 0; i < 120; i++) {
+      ctx.strokeStyle = i % 5 === 0 ? 'rgba(232,212,186,0.10)' : (grainRgba || 'rgba(78,52,28,0.15)');
+      ctx.lineWidth = 0.8 + rnd() * 1.8;
+      const y = rnd() * 256;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(170, y + (rnd() - 0.5) * 8, 340, y + (rnd() - 0.5) * 8, 512, y + (rnd() - 0.5) * 6);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function shiftHex(hex, delta) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+    const r = clamp(((n >> 16) & 255) + delta);
+    const g = clamp(((n >> 8) & 255) + delta);
+    const b = clamp((n & 255) + delta);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  const wovenBoucleTex = createWovenFabricTexture('#eae4d8', 10, 10, 909);
+  const wovenSofaBeigeTex = createWovenFabricTexture('#cbbba2', 10, 10, 919);
+  const wovenSandTex = createWovenFabricTexture('#ddd2c0', 8, 8, 404);
+  const wovenPillowLightTex = createWovenFabricTexture('#ebe4d7', 8, 8, 505);
+  const combedBumpTex = createCombedFlutedTexture('#808080', '#ffffff', 72, 1, 1);
+  const flutedEntryBump = createCombedFlutedTexture('#808080', '#ffffff', 54, 2, 1);
+
+  // Horizontal Extruded Aluminum Roller Shutter Slats (4 slats per 256px = 19.2 cm per UV repeat -> 4.8 cm per slat!)
+  const shutterColorCanvas = (function() {
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext('2d');
+    const slats = 4, sh = 256 / slats;
+    for (let i = 0; i < slats; i++) {
+      const y0 = i * sh;
+      const g = ctx.createLinearGradient(0, y0, 0, y0 + sh);
+      g.addColorStop(0.00, '#22262c'); // Interlocking hook shadow groove
+      g.addColorStop(0.10, '#555c66'); // Upper curved slat highlight
+      g.addColorStop(0.36, '#434851'); // Main matte graphite aluminum body
+      g.addColorStop(0.84, '#363b43'); // Lower curve shade
+      g.addColorStop(0.95, '#1f2328'); // Bottom groove shadow
+      g.addColorStop(1.00, '#22262c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y0, 256, sh);
+      // Subtle micro-perforation groove dots along interlock ("שלב אור")
+      ctx.fillStyle = 'rgba(20,23,28,0.55)';
+      for (let x = 14; x < 256; x += 32) {
+        ctx.fillRect(x, y0 + 2, 12, 2.2);
+      }
+    }
+    return c;
+  })();
+
+  const shutterBumpCanvas = (function() {
+    const c = makeCanvas(64, 256);
+    const ctx = c.getContext('2d');
+    const slats = 4, sh = 256 / slats;
+    for (let i = 0; i < slats; i++) {
+      const y0 = i * sh;
+      const g = ctx.createLinearGradient(0, y0, 0, y0 + sh);
+      g.addColorStop(0.00, '#202020');
+      g.addColorStop(0.22, '#e8e8e8');
+      g.addColorStop(0.55, '#c8c8c8');
+      g.addColorStop(0.90, '#555555');
+      g.addColorStop(1.00, '#202020');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y0, 64, sh);
+    }
+    return c;
+  })();
+
+  function createWindowShutterMaterial() {
+    const map = new THREE.CanvasTexture(shutterColorCanvas);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.colorSpace = THREE.SRGBColorSpace;
+    const bump = new THREE.CanvasTexture(shutterBumpCanvas);
+    bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+    return {
+      mat: new THREE.MeshStandardMaterial({
+        map, bumpMap: bump, bumpScale: 0.012,
+        roughness: 0.42, metalness: 0.46, envMapIntensity: 0.38
+      }),
+      map,
+      bump
+    };
+  }
+
+  // Shared PBR Material Library matching exact Negev 30.6.26 quote, Nobilia, Ferbitel & user photos
+  const MAT = {
+    wallWhite: new THREE.MeshStandardMaterial({ color: 0xf4f1eb, roughness: 0.88, envMapIntensity: 0.18 }),
+    wallExterior: new THREE.MeshStandardMaterial({ color: 0xe6e1d8, roughness: 0.9, envMapIntensity: 0.15 }),
+    wallCap: new THREE.MeshStandardMaterial({ color: 0x2c313a, roughness: 0.7 }),
+    ceilingWhite: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.92, envMapIntensity: 0.14 }),
+    tvPlasterWall: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#ddd3c2', cols: 1, rows: 1, clouds: 45, variation: 4, groutWidth: 0, repeatX: 2, repeatY: 1 }),
+      roughness: 0.80, envMapIntensity: 0.20
+    }),
+    // Exact 100×100 cm = 1.00m × 1.00m Columbia Pearl tile (1 UV unit = 1 single 100×100cm tile, mapped in world meters!)
+    floorPearl: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#ece7dd', cols: 1, rows: 1, grout: '#cfc6b6', groutWidth: 3.6, clouds: 4, cloudColor: 'rgba(210,202,188,0.10)', veins: 1, veinColor: 'rgba(185,176,162,0.10)', variation: 0, repeatX: 1, repeatY: 1 }),
+      roughness: 0.38, metalness: 0.01, envMapIntensity: 0.26
+    }),
+    floorParquet: new THREE.MeshStandardMaterial({
+      map: createWoodPlankTexture({ base: '#d8c0a0', rows: 6, repeatX: 1, repeatY: 1, seed: 55 }),
+      roughness: 0.46, envMapIntensity: 0.25
+    }),
+    floorBalconyDeck: new THREE.MeshStandardMaterial({
+      map: createWoodPlankTexture({ base: '#b9966b', rows: 8, grout: 'rgba(72,64,54,0.42)', repeatX: 1, repeatY: 1, seed: 89 }),
+      roughness: 0.56, envMapIntensity: 0.22
+    }),
+    // BOOST NATURAL ASH: smooth, uniform, slightly lighter warm greige-taupe (zero dark/light blotches!)
+    tileMasterAshFloor: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#c8b9ac', cols: 1, rows: 1, grout: '#dcd1c6', groutWidth: 3.2, clouds: 0, variation: 0, repeatX: 1, repeatY: 1, seed: 21 }),
+      roughness: 0.46, envMapIntensity: 0.22
+    }),
+    tileMasterAshWall: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#cfc1b5', cols: 1, rows: 1, grout: '#e1d7cd', groutWidth: 3.0, clouds: 0, variation: 0, repeatX: 1, repeatY: 1, seed: 29 }),
+      roughness: 0.44, envMapIntensity: 0.22
+    }),
+    // General Bath & Laundry Floor (60×60 warm cream-stone)
+    tileDolomitFloor: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#dbd5ca', cols: 1, rows: 1, grout: '#c8bfb1', groutWidth: 3.2, clouds: 0, speckles: 14, variation: 0, repeatX: 1, repeatY: 1, seed: 64 }),
+      roughness: 0.46, envMapIntensity: 0.24
+    }),
+    // Smooth Warm-Cream 60×120 Wall Tile matching the exact tone of Volta Crema bathtub wall (for General Bath & Laundry Room!)
+    tileVoltaSmooth: new THREE.MeshStandardMaterial({
+      map: createTileTexture({ base: '#dbd4c8', cols: 1, rows: 1, grout: '#c7beb0', groutWidth: 3.0, clouds: 0, speckles: 0, variation: 0, repeatX: 1, repeatY: 1, seed: 71 }),
+      roughness: 0.44, envMapIntensity: 0.24
+    }),
+    tileVoltaCombed: new THREE.MeshStandardMaterial({
+      map: createCombedFlutedTexture('#dfd9ce', '#c9c0b1', 72, 1, 1),
+      bumpMap: combedBumpTex, bumpScale: 0.015, roughness: 0.50, envMapIntensity: 0.24
+    }),
+    // Unified Taj Mahal Quartzite (creamy ivory-champagne, identical tone on Island, Sink & Backsplash!)
+    tajMahal: new THREE.MeshStandardMaterial({
+      map: createTajMahalTexture(1, 1),
+      emissive: 0xe6dcc8, emissiveIntensity: 0.04,
+      roughness: 0.54, metalness: 0.0, envMapIntensity: 0.04
+    }),
+    nobiliaCashmere: new THREE.MeshStandardMaterial({ color: 0xdcd5cb, roughness: 0.40, envMapIntensity: 0.28 }),
+    // Darker Smoked Walnut-Oak matching Shira's kitchen renders (kitchen_1.jpg RGB ~ #867462 under scene lights!)
+    kitchenDarkOak: new THREE.MeshStandardMaterial({
+      map: createWoodGrainVertical('#715d4b', 'rgba(32,20,10,0.28)'),
+      roughness: 0.50, envMapIntensity: 0.18
+    }),
+    nobiliaOak: new THREE.MeshStandardMaterial({
+      map: createWoodGrainVertical('#9d866d', 'rgba(62,44,28,0.16)'),
+      roughness: 0.48, envMapIntensity: 0.24
+    }),
+    lightNaturalOak: new THREE.MeshStandardMaterial({
+      map: createWoodGrainVertical('#c7ad8b', 'rgba(95,68,42,0.12)'),
+      roughness: 0.46, envMapIntensity: 0.26
+    }),
+    wardrobeHorizontalOak: new THREE.MeshStandardMaterial({
+      map: createWoodGrainHorizontal('#b29370', 'rgba(78,50,26,0.16)'),
+      roughness: 0.46, envMapIntensity: 0.24
+    }),
+    warmPlatformWood: new THREE.MeshStandardMaterial({
+      map: createWoodGrainVertical('#b88958', 'rgba(85,50,22,0.15)'),
+      roughness: 0.44, envMapIntensity: 0.28
+    }),
+    flutedCarmelWood: new THREE.MeshStandardMaterial({
+      map: createCombedFlutedTexture('#b68c60', '#8f6942', 48, 2, 1),
+      bumpMap: flutedEntryBump, bumpScale: 0.016, roughness: 0.48, envMapIntensity: 0.25
+    }),
+    flutedSanStone: new THREE.MeshStandardMaterial({
+      map: createCombedFlutedTexture('#d3c9be', '#b8ada1', 44, 2, 1),
+      bumpMap: flutedEntryBump, bumpScale: 0.014, roughness: 0.50, envMapIntensity: 0.24
+    }),
+    flutedEntryPanel: new THREE.MeshStandardMaterial({
+      map: createCombedFlutedTexture('#e6e2dc', '#cfc9c0', 54, 2, 1),
+      bumpMap: flutedEntryBump, bumpScale: 0.016, roughness: 0.55, envMapIntensity: 0.22
+    }),
+    doorHamadiaWhite: new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.38, envMapIntensity: 0.28 }),
+    doorEntryGraphite: new THREE.MeshStandardMaterial({ color: 0x35383d, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.40 }),
+    aluGraphite: new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.34, metalness: 0.55, envMapIntensity: 0.50 }),
+    aluSilverTrack: new THREE.MeshStandardMaterial({ color: 0xb4b8be, roughness: 0.30, metalness: 0.76, envMapIntensity: 0.55 }),
+    brushedNickel: new THREE.MeshStandardMaterial({ color: 0x858a90, roughness: 0.28, metalness: 0.86, envMapIntensity: 0.58 }),
+    kitchenFaucetSteel: new THREE.MeshStandardMaterial({ color: 0x70767c, roughness: 0.28, metalness: 0.88, envMapIntensity: 0.55 }),
+    roseGoldPVD: new THREE.MeshStandardMaterial({ color: 0xc98d72, roughness: 0.24, metalness: 0.86, envMapIntensity: 0.78 }),
+    antiqueBrass: new THREE.MeshStandardMaterial({ color: 0xb8935a, roughness: 0.28, metalness: 0.82, envMapIntensity: 0.75 }),
+    matteBlack: new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.38, metalness: 0.35, envMapIntensity: 0.45 }),
+    // Smooth Clean Silver Refrigerator (zero stripes!)
+    fridgeSilver: new THREE.MeshStandardMaterial({
+      color: 0xd5d7da, roughness: 0.30, metalness: 0.36, envMapIntensity: 0.32
+    }),
+    ovenGlass: new THREE.MeshStandardMaterial({ color: 0x12151a, roughness: 0.10, metalness: 0.55, envMapIntensity: 0.80 }),
+    ceramicWhite: new THREE.MeshStandardMaterial({ color: 0xfbfbfa, roughness: 0.16, metalness: 0.02, envMapIntensity: 0.40 }),
+    boucleCream: new THREE.MeshStandardMaterial({
+      map: wovenBoucleTex, bumpMap: wovenBoucleTex, bumpScale: 0.008, roughness: 0.88, envMapIntensity: 0.15
+    }),
+    // Warmer medium-beige Bouclé for Living Room L-Sofa!
+    sofaBeige: new THREE.MeshStandardMaterial({
+      map: wovenSofaBeigeTex, bumpMap: wovenSofaBeigeTex, bumpScale: 0.009, roughness: 0.88, envMapIntensity: 0.14
+    }),
+    pillowLightCream: new THREE.MeshStandardMaterial({
+      map: wovenPillowLightTex, bumpMap: wovenPillowLightTex, bumpScale: 0.007, roughness: 0.86, envMapIntensity: 0.14
+    }),
+    fabricSand: new THREE.MeshStandardMaterial({
+      map: wovenSandTex, bumpMap: wovenSandTex, bumpScale: 0.006, roughness: 0.86, envMapIntensity: 0.14, side: THREE.DoubleSide
+    }),
+    cognacLeather: new THREE.MeshStandardMaterial({ color: 0x76482b, roughness: 0.40, metalness: 0.06, envMapIntensity: 0.42 }),
+    nurseryDresserGreige: new THREE.MeshStandardMaterial({ color: 0xcfc5b6, roughness: 0.40, envMapIntensity: 0.28 }),
+    nurseryCribCream: new THREE.MeshStandardMaterial({ color: 0xe6ded1, roughness: 0.38, envMapIntensity: 0.28 }),
+    beddingWhite: new THREE.MeshStandardMaterial({
+      map: createWovenFabricTexture('#f6f4ef', 12, 12, 111), bumpScale: 0.004, roughness: 0.84, envMapIntensity: 0.14
+    }),
+    beddingLinenWarm: new THREE.MeshStandardMaterial({
+      map: createWovenFabricTexture('#ece6dc', 10, 10, 222), bumpScale: 0.005, roughness: 0.86, envMapIntensity: 0.14
+    }),
+    beddingPastelPink: new THREE.MeshStandardMaterial({ color: 0xf2dde1, roughness: 0.84, envMapIntensity: 0.16 }),
+    rugLiving: new THREE.MeshStandardMaterial({
+      map: createCombedFlutedTexture('#ece7dd', '#dad2c4', 32, 1, 3),
+      bumpMap: combedBumpTex, bumpScale: 0.008, roughness: 0.94, envMapIntensity: 0.12
+    }),
+    glassClear: new THREE.MeshPhysicalMaterial({
+      color: 0xdff1fa, transparent: true, opacity: 0.24, roughness: 0.06, transmission: 0.45, envMapIntensity: 0.8, depthWrite: false
+    }),
+    glassShower: new THREE.MeshPhysicalMaterial({
+      color: 0xe8f4f8, transparent: true, opacity: 0.22, roughness: 0.04, envMapIntensity: 0.9, depthWrite: false
+    }),
+    glassFrosted: new THREE.MeshStandardMaterial({
+      color: 0xe9eef2, transparent: true, opacity: 0.68, roughness: 0.52, depthWrite: false
+    }),
+    sheerCurtain: new THREE.MeshStandardMaterial({
+      color: 0xfaf9f6, transparent: true, opacity: 0.50, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false
+    }),
+    mirrorSurface: new THREE.MeshStandardMaterial({ color: 0xeaf0f5, roughness: 0.03, metalness: 0.95, envMapIntensity: 1.15 }),
+    // Turned-off matte/satin black OLED TV screen
+    tvScreen: new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.24, metalness: 0.15, envMapIntensity: 0.22 }),
+    plantLeaf: new THREE.MeshStandardMaterial({ color: 0x3b6b37, roughness: 0.52, envMapIntensity: 0.25, side: THREE.DoubleSide }),
+    plantLeafLight: new THREE.MeshStandardMaterial({ color: 0x528246, roughness: 0.55, envMapIntensity: 0.25, side: THREE.DoubleSide }),
+    parkGrass: new THREE.MeshStandardMaterial({ map: createParkGrassTexture(), roughness: 0.92, envMapIntensity: 0.12 }),
+    lampGlow: new THREE.MeshStandardMaterial({ color: 0xfff6e3, emissive: 0xffdfab, emissiveIntensity: 1.2, roughness: 0.25 })
+  };
+
+/* PART2_ARCHITECTURE_PLACEHOLDER */
+/* PART3_FURNITURE_PLACEHOLDER */
+/* PART4_CONTROLS_PLACEHOLDER */
+
+})();
+</script>
+</body>
+</html>
