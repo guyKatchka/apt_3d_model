@@ -3010,20 +3010,62 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
 
-    // 4) Closed-Door Shelf Compartment Above Microwave (Y = 1.636 .. 1.854 — up to Fridge-top alignment line!)
+    // 4) Lift-Up Flap ("קלפה") Shelf Compartment Above Microwave (Y = 1.636 .. 1.854 — up to Fridge-top alignment line!)
     addHollowCarcass(4.91, 5.49, 1.636, 1.854, 4.81, 5.38, carcassInMat, '+x', []);
     addPlatesStack(worldGroup, 5.22, 1.654, 4.98, 0.095, 4);
     cyl(0.075, 0.055, 0.055, 16, MAT.ceramicWhite, 5.22, 1.682, 5.22); // Serving bowl inside shelf bay
-    addHingedDoor({
-      frontX: 5.512, cy: 1.745, cz: 5.095, thick: 0.024, h: 0.212, w: 0.584,
-      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'תא מדף סגור מעל המיקרוגל'
-    });
+    (function buildAboveMicroKlapa() {
+      const klapaPivot = new THREE.Group();
+      klapaPivot.position.set(5.502, 1.848, 5.095); // Top horizontal hinge line!
+      worldGroup.add(klapaPivot);
+      rbox(0.024, 0.212, 0.584, 0.006, MAT.cabinetCashmere, 0.010, -0.103, 0, klapaPivot);
+
+      // Dual inner lift-mechanism side housings + dynamic gas-strut arms on North & South walls
+      const strutArms = [];
+      for (const sz of [4.832, 5.358]) {
+        rbox(0.088, 0.036, 0.012, 0.003, MAT.brushedNickel, 5.385, 1.735, sz);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1, 0.009, 0.008), wireRackMat);
+        arm.position.set(5.45, 1.744, sz);
+        worldGroup.add(arm);
+        strutArms.push({ arm, sz });
+        // Small inner door bracket on back of flap
+        kBox(0.010, 0.024, 0.012, MAT.brushedNickel, -0.003, -0.095, sz - 5.095, klapaPivot);
+      }
+
+      function updateKlapa(p) {
+        const ang = 1.68 * smoothStep01(p); // Lifts smoothly ~96° upward & outward!
+        klapaPivot.rotation.z = ang;
+        const ax = 5.415, ay = 1.735;
+        const bx = 5.502 + (-0.003) * Math.cos(ang) - (-0.095) * Math.sin(ang);
+        const by = 1.848 + (-0.003) * Math.sin(ang) + (-0.095) * Math.cos(ang);
+        const len = Math.max(0.04, Math.hypot(bx - ax, by - ay));
+        const rot = Math.atan2(by - ay, bx - ax);
+        for (let i = 0; i < strutArms.length; i++) {
+          const sa = strutArms[i].arm;
+          sa.position.set((ax + bx) * 0.5, (ay + by) * 0.5, strutArms[i].sz);
+          sa.scale.x = len;
+          sa.rotation.z = rot;
+        }
+      }
+      updateKlapa(0);
+
+      const klapaItem = {
+        kind: 'hinged',
+        label: 'קלפה מעל המיקרוגל',
+        target: 0,
+        progress: 0,
+        speed: 1.75,
+        apply: updateKlapa
+      };
+      tagKitchenHit(klapaPivot, klapaItem);
+      animatedItems.push(klapaItem);
+    })();
 
     // 5) Uppermost Cashmere Touch Cabinet (Y = 1.860 .. 2.520 — flush top, bottom & internal shelf with Above-Fridge Cabinet!)
     addHollowCarcass(4.91, 5.49, 1.860, 2.520, 4.81, 5.38, carcassInMat, '+x', [2.19]);
     addHingedDoor({
       frontX: 5.512, cy: 2.190, cz: 5.095, thick: 0.024, h: 0.655, w: 0.584,
-      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון עליון מעל תא המיקרוגל'
+      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון עליון מעל הקלפה'
     });
 
     // =========================================================================
