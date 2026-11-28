@@ -805,17 +805,19 @@
     addHingedDoor({ frontX: 5.51, cy: 2.19, cz: 6.11, thick: 0.024, h: 0.655, w: 0.472, mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון מעל מקרר' });
 
     // =========================================================================
-    // B. 60cm Built-In Tall Column (Z = 4.79 .. 5.39): UPBOX + Deep Touch Drawer + Oven + Microwave + Upper Door
+    // B. 60cm Built-In Tall Column (Z = 4.79 .. 5.39):
+    //    2 Compact Touch Drawers (Y=0.10..0.66) | Oven starting below countertop (Y=0.67..1.26) |
+    //    Microwave (Y=1.27..1.63) | Closed-Door Shelf Bay (Y=1.64..1.85) | Upper Touch Cabinet (Y=1.86..2.52)
     // =========================================================================
     kBox(0.56, 0.10, 0.60, plinthMat, 5.18, 0.05, 5.09);
     rbox(0.624, 2.42, 0.022, 0.004, MAT.cabinetCashmere, 5.212, 1.31, 4.801); // Full-depth North cheek facing sink!
     kBox(0.60, 2.42, 0.018, MAT.cabinetCashmere, 5.20, 1.31, 5.381);          // South cheek adjacent to fridge
     kBox(0.020, 2.42, 0.58, MAT.cabinetCashmere, 4.91, 1.31, 5.09);           // Back panel
 
-    // 1) Lower 2-Drawer Bay (Y = 0.10 .. 0.875 — both are regular deep pull-out drawers with gallery rods!)
-    addHollowCarcass(4.91, 5.49, 0.10, 0.875, 4.81, 5.38, carcassInMat, '+x', []);
+    // 1) Lower 2 Compact Touch Drawers (Y = 0.10 .. 0.668 — ~27.4cm each so Oven starts ~23cm below Sink Countertop!)
+    addHollowCarcass(4.91, 5.49, 0.10, 0.668, 4.81, 5.38, carcassInMat, '+x', []);
     addPullOutDrawer({
-      frontX: 5.512, cy: 0.285, cz: 5.095, frontH: 0.365, frontW: 0.584,
+      frontX: 5.512, cy: 0.240, cz: 5.095, frontH: 0.274, frontW: 0.584,
       pullDir: 1, pullDist: 0.46, hasGalleryRails: true, hasInnerDrawer: false,
       label: 'מגירת UPBOX תחתונה',
       populateFn(grp, cx, y, cz) {
@@ -823,7 +825,7 @@
       }
     });
     addPullOutDrawer({
-      frontX: 5.512, cy: 0.675, cz: 5.095, frontH: 0.365, frontW: 0.584,
+      frontX: 5.512, cy: 0.522, cz: 5.095, frontH: 0.274, frontW: 0.584,
       pullDir: 1, pullDist: 0.46, hasGalleryRails: true, hasInnerDrawer: false,
       label: 'מגירה מתחת לתנור',
       populateFn(grp, cx, y, cz) {
@@ -832,31 +834,32 @@
       }
     });
 
-    // 2) Built-In Oven (Y = 0.88 .. 1.45): Hollow dark cavity + 2 wire racks + roasting pan + drop-down glass door!
-    addHollowCarcass(4.94, 5.49, 0.885, 1.445, 4.815, 5.375, MAT.aluGraphite, '+x', []);
-    kBox(0.38, 0.008, 0.38, MAT.lampGlow, 5.20, 1.345, 5.095); // Warm interior oven light
-    cyl(0.075, 0.075, 0.012, 20, wireRackMat, 4.97, 1.14, 5.095).rotation.z = Math.PI / 2; // Convection fan grille
-    for (const ry of [1.03, 1.18]) {
+    // 2) Built-In 60cm Oven (Y = 0.672 .. 1.258 — starts below the Y=0.902 Sink Countertop per signed plan!)
+    addHollowCarcass(4.94, 5.49, 0.674, 1.256, 4.815, 5.375, MAT.aluGraphite, '+x', []);
+    kBox(0.38, 0.008, 0.38, MAT.lampGlow, 5.20, 1.155, 5.095); // Warm interior oven light
+    cyl(0.075, 0.075, 0.012, 20, wireRackMat, 4.97, 0.935, 5.095).rotation.z = Math.PI / 2; // Convection fan grille
+    for (const ry of [0.820, 0.975]) {
       kBox(0.44, 0.008, 0.51, wireRackMat, 5.22, ry, 5.095); // Chrome wire oven racks
     }
-    rbox(0.34, 0.032, 0.40, 0.006, MAT.matteBlack, 5.22, 1.052, 5.095); // Roasting tray inside oven
-    // Fixed upper brushed-steel oven control bar (Y = 1.36 .. 1.44)
-    kBox(0.026, 0.082, 0.565, MAT.brushedNickel, 5.512, 1.40, 5.095);
-    kBox(0.016, 0.026, 0.09, MAT.lampGlow, 5.526, 1.40, 5.095);
+    rbox(0.34, 0.032, 0.40, 0.006, MAT.matteBlack, 5.22, 0.842, 5.095); // Roasting tray inside oven
+    kBox(0.024, 0.018, 0.565, MAT.brushedNickel, 5.510, 0.676, 5.095);   // Lower stainless oven trim strip
+    // Fixed upper brushed-steel oven control bar (Y = 1.174 .. 1.256)
+    kBox(0.026, 0.082, 0.565, MAT.brushedNickel, 5.512, 1.215, 5.095);
+    kBox(0.016, 0.026, 0.09, MAT.lampGlow, 5.526, 1.215, 5.095);
     for (const kz of [4.95, 5.24]) {
-      cyl(0.014, 0.014, 0.016, 14, MAT.matteBlack, 5.526, 1.40, kz).rotation.z = Math.PI / 2;
+      cyl(0.014, 0.014, 0.016, 14, MAT.matteBlack, 5.526, 1.215, kz).rotation.z = Math.PI / 2;
     }
-    // Bottom-hinged drop-down Glass Oven Door (Y = 0.89 .. 1.355)
+    // Bottom-hinged drop-down Glass Oven Door (Y = 0.686 .. 1.170)
     (function buildOvenDoor() {
       const ovPivot = new THREE.Group();
-      ovPivot.position.set(5.502, 0.895, 5.095);
+      ovPivot.position.set(5.502, 0.688, 5.095);
       worldGroup.add(ovPivot);
-      rbox(0.028, 0.462, 0.565, 0.006, MAT.ovenGlass, 0.008, 0.231, 0, ovPivot);
-      rbox(0.012, 0.32, 0.42, 0.004, glassShelfMat, 0.023, 0.22, 0, ovPivot);
-      const hBar = cyl(0.009, 0.009, 0.49, 14, MAT.brushedNickel, 0.046, 0.415, 0, ovPivot);
+      rbox(0.028, 0.480, 0.565, 0.006, MAT.ovenGlass, 0.008, 0.240, 0, ovPivot);
+      rbox(0.012, 0.34, 0.42, 0.004, glassShelfMat, 0.023, 0.23, 0, ovPivot);
+      const hBar = cyl(0.009, 0.009, 0.49, 14, MAT.brushedNickel, 0.046, 0.432, 0, ovPivot);
       hBar.rotation.x = Math.PI / 2;
       for (const hz of [-0.21, 0.21]) {
-        kBox(0.026, 0.014, 0.014, MAT.brushedNickel, 0.032, 0.415, hz, ovPivot);
+        kBox(0.026, 0.014, 0.014, MAT.brushedNickel, 0.032, 0.432, hz, ovPivot);
       }
       const ovItem = {
         kind: 'hinged',
@@ -872,32 +875,42 @@
       animatedItems.push(ovItem);
     })();
 
-    // 3) Built-In Microwave (Y = 1.46 .. 1.83): Right touch control strip + South-hinged door + glass turntable!
-    addHollowCarcass(5.04, 5.49, 1.465, 1.825, 4.94, 5.375, fridgeLinerMat, '+x', []);
-    kBox(0.46, 0.362, 0.130, MAT.aluGraphite, 5.27, 1.645, 4.878); // Sealed dark housing behind right control module
-    kBox(0.26, 0.006, 0.26, MAT.lampGlow, 5.26, 1.802, 5.155); // Cavity light
-    cyl(0.135, 0.135, 0.008, 24, glassShelfMat, 5.26, 1.490, 5.155); // Glass turntable plate
-    cyl(0.036, 0.030, 0.085, 16, MAT.ceramicWhite, 5.26, 1.538, 5.155); // Ceramic mug inside
+    // 3) Built-In Microwave (Y = 1.272 .. 1.628): Right touch control strip + South-hinged door + glass turntable!
+    kBox(0.58, 0.016, 0.57, carcassInMat, 5.20, 1.264, 5.095); // Structural shelf between Oven & Microwave
+    addHollowCarcass(5.04, 5.49, 1.274, 1.626, 4.94, 5.375, fridgeLinerMat, '+x', []);
+    kBox(0.46, 0.352, 0.130, MAT.aluGraphite, 5.27, 1.450, 4.878); // Sealed dark housing behind right control module
+    kBox(0.26, 0.006, 0.26, MAT.lampGlow, 5.26, 1.604, 5.155); // Cavity light
+    cyl(0.135, 0.135, 0.008, 24, glassShelfMat, 5.26, 1.298, 5.155); // Glass turntable plate
+    cyl(0.036, 0.030, 0.085, 16, MAT.ceramicWhite, 5.26, 1.346, 5.155); // Ceramic mug inside
     // Fixed North control strip (Z = 4.815 .. 4.94)
-    rbox(0.028, 0.365, 0.122, 0.005, MAT.ovenGlass, 5.510, 1.645, 4.878);
-    kBox(0.018, 0.022, 0.065, MAT.lampGlow, 5.524, 1.72, 4.878);
-    cyl(0.013, 0.013, 0.014, 14, MAT.brushedNickel, 5.524, 1.56, 4.878).rotation.z = Math.PI / 2;
+    rbox(0.028, 0.356, 0.122, 0.005, MAT.ovenGlass, 5.510, 1.450, 4.878);
+    kBox(0.018, 0.022, 0.065, MAT.lampGlow, 5.524, 1.522, 4.878);
+    cyl(0.013, 0.013, 0.014, 14, MAT.brushedNickel, 5.524, 1.368, 4.878).rotation.z = Math.PI / 2;
     // South-hinged Microwave Door (Z = 4.942 .. 5.375)
     addHingedDoor({
-      frontX: 5.510, cy: 1.645, cz: 5.158, thick: 0.028, h: 0.365, w: 0.432,
+      frontX: 5.510, cy: 1.450, cz: 5.158, thick: 0.028, h: 0.356, w: 0.432,
       mat: MAT.ovenGlass, hingeSide: 'south', maxAngle: 1.46,
       label: 'דלת מיקרוגל בנוי',
       buildExtra(piv, lz) {
-        rbox(0.032, 0.335, 0.405, 0.005, MAT.brushedNickel, 0.003, 0, lz, piv);
-        rbox(0.036, 0.265, 0.335, 0.005, MAT.ovenGlass, 0.005, 0, lz, piv);
+        rbox(0.032, 0.326, 0.405, 0.005, MAT.brushedNickel, 0.003, 0, lz, piv);
+        rbox(0.036, 0.256, 0.335, 0.005, MAT.ovenGlass, 0.005, 0, lz, piv);
       }
     });
 
-    // 4) Upper Cashmere Touch Cabinet Above Microwave (Y = 1.84 .. 2.52, 1 internal shelf per Page 2!)
-    addHollowCarcass(4.91, 5.49, 1.84, 2.52, 4.81, 5.38, carcassInMat, '+x', [2.18]);
+    // 4) Closed-Door Shelf Compartment Above Microwave (Y = 1.636 .. 1.854 — up to Fridge-top alignment line!)
+    addHollowCarcass(4.91, 5.49, 1.636, 1.854, 4.81, 5.38, carcassInMat, '+x', []);
+    addPlatesStack(worldGroup, 5.22, 1.654, 4.98, 0.095, 4);
+    cyl(0.075, 0.055, 0.055, 16, MAT.ceramicWhite, 5.22, 1.682, 5.22); // Serving bowl inside shelf bay
     addHingedDoor({
-      frontX: 5.512, cy: 2.18, cz: 5.095, thick: 0.024, h: 0.67, w: 0.584,
-      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון עליון מעל מיקרוגל'
+      frontX: 5.512, cy: 1.745, cz: 5.095, thick: 0.024, h: 0.212, w: 0.584,
+      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'תא מדף סגור מעל המיקרוגל'
+    });
+
+    // 5) Uppermost Cashmere Touch Cabinet (Y = 1.860 .. 2.520 — flush top, bottom & internal shelf with Above-Fridge Cabinet!)
+    addHollowCarcass(4.91, 5.49, 1.860, 2.520, 4.81, 5.38, carcassInMat, '+x', [2.19]);
+    addHingedDoor({
+      frontX: 5.512, cy: 2.190, cz: 5.095, thick: 0.024, h: 0.655, w: 0.584,
+      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון עליון מעל תא המיקרוגל'
     });
 
     // =========================================================================
