@@ -32,9 +32,9 @@
       approach: [[11.78, 7.28], [9.65, 5.85]]
     },
     {
-      name: 'מטבח ואי אירוח (נוביליה + פרביטל)',
+      name: 'מטבח ואי אירוח',
       area: '16.1 מ"ר  (360×440 ס"מ + נישת מקרר)',
-      desc: 'תנור ומיקרוגל בנוי, מקרר נירוסטה כסוף, שיש וחיפוי פורצלן Taj Mahal תואם, כיור לבן וברז MILAN כרום מוברש + אי 318×100',
+      desc: 'תנור ומיקרוגל בנוי, מקרר נירוסטה כסוף, מדיח כלים כסוף לימין הכיור, שיש וחיפוי פורצלן Taj Mahal תואם, כיור לבן וברז MILAN + אי 318×100',
       pos: [8.05, EYE_HEIGHT, 5.85],
       look: [5.40, 1.38, 4.10],
       lookEnd: [6.40, 1.28, 2.95],
@@ -43,16 +43,16 @@
     {
       name: 'חדר דיור (סלון)',
       area: '18.6 מ"ר  (חלק מחלל ציבורי 42.9 מ"ר)',
-      desc: 'טלוויזיה 77" ומזנון אלון ממורכזים מול ספת השזלונג הבז׳, שולחן סלון מעץ אלון וכורסת רביצה מפנקת בגוון בז׳ תואם',
+      desc: 'טלוויזיה 77" (20 ס"מ מעל המזנון) ומזנון אלון ממורכזים מול ספת השזלונג הבז׳, שולחן סלון מעץ אלון וכורסת רביצה בגוון בז׳ תואם',
       pos: [8.55, EYE_HEIGHT, 4.95],
-      look: [11.95, 1.35, 3.92],
+      look: [11.95, 1.18, 3.92],
       lookEnd: [10.20, 1.35, 2.35],
       approach: [[8.55, 4.95]]
     },
     {
       name: 'מרפסת שמש צפונית — נוף לפארק',
       area: '14.3 מ"ר נטו  (17.5 מ"ר חוק מכר · 541×265 ס"מ)',
-      desc: 'נוף שטוח ופתוח לפארק אפעל, טיילת הולכי רגל ובניינים ממול, ריצוף דמוי פרקט Nordic Honey, מעקה זכוכית ופינות אירוח וגריל',
+      desc: 'נוף שטוח ופתוח לפארק הירוק, טיילת הולכי רגל ובניינים ממול, ריצוף דמוי פרקט Nordic Honey, מעקה זכוכית ופינות אירוח וגריל',
       pos: [8.25, EYE_HEIGHT, 0.72],
       look: [6.50, 0.45, -4.50],
       lookEnd: [10.10, 0.65, -2.50],
@@ -163,12 +163,11 @@
   let dhTheta = 0.42;  // Slight isometric angle
   let dhPhi = 0.56;    // Elevated top-down bird's-eye angle
 
-  // Camera transition tween + Shutters, Night Mode & 10-Seat Dining Hosting state
+  // Camera transition tween + Shutters, Night Mode & 6/10-Seat Dining Hosting hover state
   let camTween = null;
   let shutterTarget = 0, shutterProgress = 0; // 0 = open (rolled up), 1 = closed (rolled down)
   let nightTarget = 0, nightProgress = 0;     // 0 = sunny day, 1 = night mode (zero sun, home lights only)
-  let diningTarget = 0, diningProgress = 0;   // 0 = folded console + chairs in storage, 1 = 10-seat dining setup!
-  let isConsoleHovered = false;
+  let hoveredConsoleObj = null;
 
   function applyFPSCamera() {
     camera.position.copy(playerPos);
@@ -356,23 +355,32 @@
   }
 
   window.addEventListener('keydown', e => {
-    if (e.code === 'KeyW' || e.code === 'ArrowUp') { keys.forward = true; cancelTapWalk(); }
-    if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.backward = true; cancelTapWalk(); }
-    if (e.code === 'KeyA' || e.code === 'ArrowLeft') { keys.left = true; cancelTapWalk(); }
-    if (e.code === 'KeyD' || e.code === 'ArrowRight') { keys.right = true; cancelTapWalk(); }
-    if (e.code === 'KeyQ') keys.turnLeft = true;
-    if (e.code === 'KeyE') keys.turnRight = true;
-  });
+    const c = e.code, k = e.key;
+    if (c === 'ArrowUp' || c === 'ArrowDown' || c === 'ArrowLeft' || c === 'ArrowRight' ||
+        k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+    }
+    if (c === 'KeyW' || c === 'ArrowUp' || k === 'ArrowUp') { keys.forward = true; cancelTapWalk(); }
+    if (c === 'KeyS' || c === 'ArrowDown' || k === 'ArrowDown') { keys.backward = true; cancelTapWalk(); }
+    if (c === 'KeyA' || c === 'ArrowLeft' || k === 'ArrowLeft') { keys.left = true; cancelTapWalk(); }
+    if (c === 'KeyD' || c === 'ArrowRight' || k === 'ArrowRight') { keys.right = true; cancelTapWalk(); }
+    if (c === 'KeyQ') keys.turnLeft = true;
+    if (c === 'KeyE') keys.turnRight = true;
+  }, { passive: false });
   window.addEventListener('keyup', e => {
-    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.forward = false;
-    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.backward = false;
-    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
-    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
-    if (e.code === 'KeyQ') keys.turnLeft = false;
-    if (e.code === 'KeyE') keys.turnRight = false;
+    const c = e.code, k = e.key;
+    if (c === 'KeyW' || c === 'ArrowUp' || k === 'ArrowUp') keys.forward = false;
+    if (c === 'KeyS' || c === 'ArrowDown' || k === 'ArrowDown') keys.backward = false;
+    if (c === 'KeyA' || c === 'ArrowLeft' || k === 'ArrowLeft') keys.left = false;
+    if (c === 'KeyD' || c === 'ArrowRight' || k === 'ArrowRight') keys.right = false;
+    if (c === 'KeyQ') keys.turnLeft = false;
+    if (c === 'KeyE') keys.turnRight = false;
   });
   window.addEventListener('blur', () => {
     keys.forward = keys.backward = keys.left = keys.right = keys.turnLeft = keys.turnRight = false;
+  });
+  document.querySelectorAll('#top-hud button').forEach(b => {
+    b.addEventListener('click', () => { try { b.blur(); } catch (_) {} });
   });
 
   // Pointer drag state:
@@ -383,7 +391,7 @@
   let invertLook = false;
   const chkInvertEl = document.getElementById('chk-invert-look');
   try {
-    if (window.localStorage && localStorage.getItem('apt32_invert_look') === '1') {
+    if (window.localStorage && localStorage.getItem('katchka_apt_invert_look') === '1') {
       invertLook = true;
     }
   } catch (_) {}
@@ -392,7 +400,7 @@
     chkInvertEl.addEventListener('change', () => {
       invertLook = chkInvertEl.checked;
       try {
-        if (window.localStorage) localStorage.setItem('apt32_invert_look', invertLook ? '1' : '0');
+        if (window.localStorage) localStorage.setItem('katchka_apt_invert_look', invertLook ? '1' : '0');
       } catch (_) {}
     });
   }
@@ -403,6 +411,7 @@
   let prevPinchDist = 0;
 
   const domEl = renderer.domElement;
+  domEl.tabIndex = 0;
   domEl.addEventListener('contextmenu', e => e.preventDefault());
 
   // Double-click / Double-tap on floor: NEVER call requestPointerLock() (which froze mobile browsers!),
@@ -415,6 +424,7 @@
   });
 
   domEl.addEventListener('pointerdown', e => {
+    try { window.focus(); domEl.focus({ preventScroll: true }); } catch (_) {}
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (activePointers.size === 1) {
       isDragging = true;
@@ -460,8 +470,21 @@
           const hm = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
           raycaster.setFromCamera(hm, camera);
           const cHits = raycaster.intersectObjects(diningHostingSystem.hitTargets, false);
-          isConsoleHovered = cHits.length > 0;
-          domEl.style.cursor = isConsoleHovered ? 'pointer' : '';
+          hoveredConsoleObj = cHits.length > 0 ? cHits[0].object : null;
+          let isInteractiveHover = !!hoveredConsoleObj;
+          if (!isInteractiveHover) {
+            const curHits = raycaster.intersectObjects(curtainHitTargets, false);
+            if (curHits.length > 0 && (mode === 'dollhouse' || curHits[0].distance < 18.0)) isInteractiveHover = true;
+          }
+          if (!isInteractiveHover) {
+            const kHits = raycaster.intersectObjects(kitchenInteractiveSystem.hitTargets, false);
+            if (kHits.length > 0 && (mode === 'dollhouse' || kHits[0].distance < 9.5)) isInteractiveHover = true;
+          }
+          if (!isInteractiveHover && mode === 'fps') {
+            const dHits = raycaster.intersectObjects(interactiveDoors.map(d => d.leaf), false);
+            if (dHits.length > 0 && dHits[0].distance < 3.6) isInteractiveHover = true;
+          }
+          domEl.style.cursor = isInteractiveHover ? 'pointer' : '';
         }
       }
       return;
@@ -509,8 +532,8 @@
     if (activePointers.size === 0) {
       const elapsed = performance.now() - downTimeMs;
       const isTouch = (e.pointerType === 'touch');
-      const maxTapMove = isTouch ? 16 : 6;
-      if (isDragging && !hadMultiTouch && dragMoved < maxTapMove && elapsed < 480 && (mode === 'fps' || mode === 'dollhouse')) {
+      const maxTapMove = isTouch ? 18 : 14;
+      if (isDragging && !hadMultiTouch && dragMoved < maxTapMove && elapsed < 650 && (mode === 'fps' || mode === 'dollhouse')) {
         triggerSceneWalkOrDoor(e.clientX, e.clientY, isTouch && mode === 'fps', false);
       }
       isDragging = false;
@@ -531,10 +554,12 @@
     }
   }, { passive: false });
 
-  // --- Matterport-Style Smart Single-Tap & Double-Tap/Click Walk + Door & Extendable Console Toggle ---
+  // --- Matterport-Style Smart Single-Tap & Double-Tap/Click Walk + Door, Curtain, Kitchen & Console Toggle ---
   const raycaster = new THREE.Raycaster();
   let lastDoorToggleMs = 0;
   let lastDiningToggleMs = 0;
+  let lastCurtainToggleMs = 0;
+  let lastKitchenToggleMs = 0;
 
   function isDirectLineClear(x0, z0, x1, z1) {
     const dist = Math.hypot(x1 - x0, z1 - z0);
@@ -647,30 +672,38 @@
     );
     raycaster.setFromCamera(mouse, camera);
 
-    // Pre-find closest opaque scene hit (used both for wall occlusion check & floor walk)
+    // Pre-find closest opaque scene hit (ignores passable chairs, curtains, and window glass!)
     const hits = raycaster.intersectObjects(worldGroup.children, true);
     let solidHit = null;
     for (let i = 0; i < hits.length; i++) {
-      const m = hits[i].object.material;
+      const obj = hits[i].object;
+      if (obj.userData && obj.userData.isPassableChair) continue;
+      const m = obj.material;
       if (!m) continue;
-      if (m === MAT.sheerCurtain) continue;
-      if (m.transparent && m.depthWrite === false && m !== MAT.glassClear && m !== MAT.glassShower) continue;
+      if (m === MAT.sheerCurtain || m === MAT.romanBlindLinen || m === MAT.glassClear || m === MAT.glassFrosted) continue;
+      if (m.transparent && m.depthWrite === false && m !== MAT.glassShower) continue;
       solidHit = hits[i];
       break;
     }
 
-    // 0. Check Interactive Extendable Console / 10-Seat Dining Table click/tap!
+    // 0. Check Interactive Extendable Console (6-Seat / 10-Seat / Fold) click/tap!
     const cHits = raycaster.intersectObjects(diningHostingSystem.hitTargets, false);
     if (cHits.length > 0 && (mode === 'dollhouse' || !solidHit || cHits[0].distance <= solidHit.distance + 0.45)) {
       const nowMs = performance.now();
-      if (nowMs - lastDiningToggleMs > 480) {
+      if (nowMs - lastDiningToggleMs > 420) {
         lastDiningToggleMs = nowMs;
-        diningTarget = (diningTarget > 0.5) ? 0 : 1;
-        if (diningTarget === 1) {
-          showBriefToast('🍽️ פותח שולחן אירוח ל-10 סועדים ומביא כיסאות מהמחסן...');
-          // If player is standing inside the dining table unfolding zone in FPS mode, gently step aside to watch!
-          if (mode === 'fps' && playerPos.x >= 7.55 && playerPos.x <= 11.25 && playerPos.z >= 5.38 && playerPos.z <= 7.15) {
-            const safePt = (playerPos.x > 10.2) ? { x: 11.65, z: 6.55 } : { x: 7.45, z: 5.80 };
+        const nextDiningMode = diningHostingSystem.resolveHitAction(cHits[0].object);
+        diningHostingSystem.setTargetMode(nextDiningMode, false);
+        if (nextDiningMode === 'open6') {
+          showBriefToast('🍽️ פותח שולחן ל-6 סועדים (147×92) ומביא 6 כיסאות מהמחסן...');
+          if (mode === 'fps' && playerPos.x >= 8.00 && playerPos.x <= 9.90 && playerPos.z >= 5.65 && playerPos.z <= 6.90) {
+            const safePt = (playerPos.x > 9.3) ? { x: 11.45, z: 6.55 } : { x: 7.45, z: 5.80 };
+            tapWalk = { pts: [{ x: playerPos.x, z: playerPos.z }, safePt], segIdx: 0 };
+          }
+        } else if (nextDiningMode === 'open10') {
+          showBriefToast('🍽️ פותח שולחן אירוח ל-10 סועדים (251×92) ומביא כיסאות מהמחסן...');
+          if (mode === 'fps' && playerPos.x >= 8.00 && playerPos.x <= 10.90 && playerPos.z >= 5.65 && playerPos.z <= 6.90) {
+            const safePt = (playerPos.x > 10.0) ? { x: 11.65, z: 6.55 } : { x: 7.45, z: 5.80 };
             tapWalk = { pts: [{ x: playerPos.x, z: playerPos.z }, safePt], segIdx: 0 };
           }
         } else {
@@ -680,11 +713,11 @@
       return;
     }
 
-    // 1. Check interactive door click/tap (debounced so a double-tap doesn't open-then-shut a door!)
+    // 1. Check interactive room door click/tap (debounced so a double-tap doesn't open-then-shut a door!)
     if (!isDoubleEvent && mode === 'fps') {
       const leaves = interactiveDoors.map(d => d.leaf);
       const doorHits = raycaster.intersectObjects(leaves, false);
-      if (doorHits.length > 0 && doorHits[0].distance < 3.6) {
+      if (doorHits.length > 0 && doorHits[0].distance < 3.6 && (!solidHit || doorHits[0].distance <= solidHit.distance + 0.12)) {
         const nowMs = performance.now();
         if (nowMs - lastDoorToggleMs > 420) {
           const dObj = interactiveDoors.find(d => d.leaf === doorHits[0].object);
@@ -695,6 +728,37 @@
           }
         }
         return;
+      }
+    }
+
+    // 1b. Check Interactive Sheer Curtains & Roman Blinds click/tap (works from anywhere with line-of-sight!)
+    if (!isDoubleEvent) {
+      const curHits = raycaster.intersectObjects(curtainHitTargets, false);
+      if (curHits.length > 0 && (mode === 'dollhouse' || (curHits[0].distance < 18.0 && (!solidHit || curHits[0].distance <= solidHit.distance + 0.28)))) {
+        const nowMs = performance.now();
+        if (nowMs - lastCurtainToggleMs > 300) {
+          const entry = curHits[0].object.userData && curHits[0].object.userData.curtainEntry;
+          if (entry) {
+            entry.target = entry.target > 0.5 ? 0 : 1;
+            lastCurtainToggleMs = nowMs;
+            showBriefToast(entry.target > 0.5 ? '🪟 סוגר וילון...' : '🪟 פותח וילון...');
+          }
+        }
+        return;
+      }
+    }
+
+    // 1c. Check Interactive Kitchen Cabinets, Drawers, Nested Inner Drawers & Appliances!
+    if (!isDoubleEvent) {
+      const kHits = raycaster.intersectObjects(kitchenInteractiveSystem.hitTargets, false);
+      if (kHits.length > 0 && (mode === 'dollhouse' || (kHits[0].distance < 9.5 && (!solidHit || kHits[0].distance <= solidHit.distance + 0.15)))) {
+        const nowMs = performance.now();
+        if (nowMs - lastKitchenToggleMs > 260) {
+          if (kitchenInteractiveSystem.handleHit(kHits[0].object, showBriefToast)) {
+            lastKitchenToggleMs = nowMs;
+            return;
+          }
+        }
       }
     }
 
@@ -934,22 +998,24 @@
 
   // Expose helper hooks for automated testing & upcoming individual light switches
   window.__tourApp = {
-    switchToDollhouse: () => switchToDollhouse(false),
-    switchToFPS: (x, z, yw) => {
+    switchToDollhouse: () => { switchToDollhouse(false); renderer.render(scene, camera); },
+    switchToFPS: (x, z, yw, pt) => {
       stopGuidedTour(true);
       ceilingGroup.visible = true;
       wallCapsGroup.visible = false;
       mode = 'fps';
       if (typeof x === 'number') playerPos.set(x, EYE_HEIGHT, z);
-      if (typeof yw === 'number') { yaw = yw; pitch = -0.05; }
+      if (typeof yw === 'number') { yaw = yw; pitch = (typeof pt === 'number') ? pt : -0.05; }
       applyFPSCamera();
       updateUIButtons();
+      renderer.render(scene, camera);
     },
     setShutters: (val, instant) => {
       shutterTarget = Math.max(0, Math.min(1, Number(val) || 0));
       if (instant) {
         shutterProgress = shutterTarget;
         updateEnvironmentLighting(shutterProgress, nightProgress);
+        renderer.render(scene, camera);
       }
       updateUIButtons();
     },
@@ -958,16 +1024,27 @@
       if (instant) {
         nightProgress = nightTarget;
         updateEnvironmentLighting(shutterProgress, nightProgress);
+        renderer.render(scene, camera);
       }
       updateUIButtons();
     },
     setDining: (val, instant) => {
-      diningTarget = Math.max(0, Math.min(1, Number(val) || 0));
-      if (instant) {
-        diningProgress = diningTarget;
-        diningHostingSystem.update(diningProgress);
-      }
+      diningHostingSystem.setTargetMode(val, !!instant);
+      if (instant) renderer.render(scene, camera);
     },
+    getDiningMode: () => diningHostingSystem.getMode(),
+    setCurtains: (val, instant) => {
+      const tv = Math.max(0, Math.min(1, Number(val) || 0));
+      for (let i = 0; i < interactiveCurtains.length; i++) {
+        interactiveCurtains[i].target = tv;
+        if (instant) {
+          interactiveCurtains[i].progress = tv;
+          interactiveCurtains[i].applyProgress(tv);
+        }
+      }
+      if (instant) renderer.render(scene, camera);
+    },
+    kitchen: kitchenInteractiveSystem,
     circuits: HOME_CIRCUITS,
     startGuidedTour,
     jumpTourToIndex
@@ -1015,7 +1092,7 @@
   updateUIButtons();
   renderer.render(scene, camera);
 
-  // Optional URL query hooks (?view=dollhouse | ?stop=N | ?tour=1 | ?cam=x,y,z,lx,ly,lz | ?night=1 | ?shutters=1 | ?dining=1)
+  // Optional URL query hooks (?view=dollhouse | ?stop=N | ?tour=1 | ?cam=x,y,z,lx,ly,lz | ?night=1 | ?shutters=1 | ?dining=6|10 | ?curtains=1)
   try {
     const qp = new URLSearchParams(window.location.search);
     if (qp.has('shutters')) {
@@ -1026,9 +1103,16 @@
       nightTarget = nightProgress = 1;
     }
     if (qp.has('dining')) {
-      const dv = parseFloat(qp.get('dining'));
-      diningTarget = diningProgress = isNaN(dv) ? 1 : Math.max(0, Math.min(1, dv));
-      diningHostingSystem.update(diningProgress);
+      const rawDining = qp.get('dining');
+      diningHostingSystem.setTargetMode(rawDining || '10', true);
+    }
+    if (qp.has('curtains')) {
+      const cv = parseFloat(qp.get('curtains'));
+      const ct = isNaN(cv) ? 1 : Math.max(0, Math.min(1, cv));
+      for (let i = 0; i < interactiveCurtains.length; i++) {
+        interactiveCurtains[i].target = interactiveCurtains[i].progress = ct;
+        interactiveCurtains[i].applyProgress(ct);
+      }
     }
     if (qp.has('shutters') || qp.has('night')) {
       updateEnvironmentLighting(shutterProgress, nightProgress);
@@ -1065,7 +1149,7 @@
         updateLiveRoomReadout();
         renderer.render(scene, camera);
       }
-    } else if (qp.has('shutters') || qp.has('night') || qp.has('dining')) {
+    } else if (qp.has('shutters') || qp.has('night') || qp.has('dining') || qp.has('curtains')) {
       renderer.render(scene, camera);
     }
   } catch (_) {}
@@ -1098,14 +1182,20 @@
       updateEnvironmentLighting(shutterProgress, nightProgress);
     }
 
-    // Smoothly animate 10-Seat Extendable Console Dining Table & Folding Chairs (~5.0s choreography)
-    if (Math.abs(diningProgress - diningTarget) > 0.0002) {
-      const stepD = dt * 0.20; // 5.0 seconds full friendly choreography!
-      if (diningProgress < diningTarget) diningProgress = Math.min(diningTarget, diningProgress + stepD);
-      else diningProgress = Math.max(diningTarget, diningProgress - stepD);
-      diningHostingSystem.update(diningProgress);
+    // Smoothly animate 6-Seat / 10-Seat Extendable Console Dining Table, Folding Chairs & 3D Pill Buttons
+    diningHostingSystem.tick(dt, now, hoveredConsoleObj);
+
+    // Smoothly animate Interactive Sheer Curtains, Roman Blinds & Kitchen Cabinets/Drawers/Appliances
+    for (let ci = 0; ci < interactiveCurtains.length; ci++) {
+      const ce = interactiveCurtains[ci];
+      if (Math.abs(ce.progress - ce.target) > 0.0004) {
+        const stepC = dt * 1.25;
+        if (ce.progress < ce.target) ce.progress = Math.min(ce.target, ce.progress + stepC);
+        else ce.progress = Math.max(ce.target, ce.progress - stepC);
+        ce.applyProgress(ce.progress);
+      }
     }
-    diningHostingSystem.tickHighlight(now, isConsoleHovered);
+    kitchenInteractiveSystem.tick(dt, showBriefToast);
 
     if (mode !== 'fps' && tapWalk) {
       cancelTapWalk();
@@ -1170,6 +1260,16 @@
       const dhTurn = (keys.turnRight ? 1 : 0) - (keys.turnLeft ? 1 : 0);
       if (dhTurn !== 0) {
         dhTheta += dhTurn * 1.45 * dt;
+      }
+      const dhFwd = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0);
+      const dhStr = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (dhFwd !== 0 || dhStr !== 0) {
+        const dLen = Math.hypot(dhFwd, dhStr);
+        const panSpd = 5.5 * dt;
+        const fx = -Math.sin(dhTheta), fz = -Math.cos(dhTheta);
+        const rx = Math.cos(dhTheta), rz = -Math.sin(dhTheta);
+        dhTarget.x = Math.max(-1, Math.min(13.5, dhTarget.x + (fx * (dhFwd / dLen) + rx * (dhStr / dLen)) * panSpd));
+        dhTarget.z = Math.max(-2, Math.min(14.5, dhTarget.z + (fz * (dhFwd / dLen) + rz * (dhStr / dLen)) * panSpd));
       }
       const desired = computeDollhouseCamPos();
       camera.position.lerp(desired, Math.min(1, dt * 10));

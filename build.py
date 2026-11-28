@@ -16,7 +16,11 @@ m = re.search(r'<script>\s*(\(function\(\)\s*\{.*)\s*</script>', html_no_three, 
 assert m, 'Could not find app script'
 syntax_path = os.path.join(base, 'syntax_check.js')
 open(syntax_path, 'w', encoding='utf-8').write(m.group(1))
-subprocess.run(['node', '--check', syntax_path], check=True)
+try:
+    subprocess.run(['node', '--check', syntax_path], check=True)
+finally:
+    if os.path.exists(syntax_path):
+        os.remove(syntax_path)
 full_html = html_no_three.replace('<!-- THREE_BUNDLE_PLACEHOLDER -->', '<script>\n' + three_js + '\n</script>')
 out = os.path.join(base, 'index.html')
 open(out, 'w', encoding='utf-8').write(full_html)

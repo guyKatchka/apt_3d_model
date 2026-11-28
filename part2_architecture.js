@@ -546,7 +546,7 @@
   // --- Construct All Exterior & Interior Walls Exactly to Scale ---
   // Exterior North: Master Bed + Master Bath (W1 full UK=0.20..2.20, W3 shower UK=0.60..2.30)
   buildWallH(-0.34, 5.27, -0.34, 0.00, 2.70, [
-    { a: 0.23, b: 1.63, y0: 0.20, y1: 2.20 }, // W1 Master Bed North (full window per VER1)
+    { a: 0.23, b: 1.63, y0: 0.20, y1: 2.20 }, // W1 Master Bed North (full window)
     { a: 3.67, b: 4.27, y0: 0.60, y1: 2.30 }  // W3 Master Shower frosted window
   ], MAT.wallWhite);
 
@@ -562,7 +562,7 @@
     { a: 11.25, b: 12.15, y0: 0.20, y1: 2.20 }             // W6 Living NE window
   ], MAT.wallWhite);
 
-  // Kitchen structural column/shaft behind island (100×28 cm at X=6.60..7.60, 100% flush with Island per VER1 170+100cm!)
+  // Kitchen structural column/shaft behind island (100×28 cm at X=6.60..7.60, 100% flush with Island!)
   addBoxSegment(6.60, 7.60, 0, 2.70, 1.95, 2.23, MAT.wallWhite, true, true);
 
   // Sun Balcony Glass & Aluminum Railings (H = 1.10m)
@@ -689,10 +689,11 @@
   addWallTileSkin(0.70, 0.30, 3.73, 2.35, 2.246, Math.PI, MAT.tileMasterAshWall);
 
   // Kitchen West partition + Master Suite Entry South wall (D2: 80x220 cm) + Fridge Niche
-  buildWallV(4.80, 4.90, 1.95, 5.20, 2.70, [], MAT.wallWhite);
-  buildWallH(3.10, 5.50, 5.20, 5.30, 2.70, [
+  buildWallV(4.80, 4.90, 1.95, 5.39, 2.70, [], MAT.wallWhite);
+  buildWallH(3.10, 4.90, 5.20, 5.30, 2.70, [
     { a: 3.25, b: 4.05, y0: 0.00, y1: 2.20, walkable: true } // D2 Master Suite door
   ], MAT.wallWhite);
+  buildWallH(4.50, 4.90, 5.30, 5.39, 2.70, [], MAT.wallWhite); // Step-back wall into Fridge Niche
   buildWallV(4.50, 4.60, 5.30, 6.60, 2.70, [], MAT.wallWhite); // Fridge back wall
   buildWallH(4.60, 5.50, 6.35, 6.60, 2.70, [], MAT.wallWhite); // Electrical cabinet pier
 
@@ -746,8 +747,14 @@
   addWallTileSkin(1.25, 0.15, 3.104, 2.275, 10.305, Math.PI / 2, MAT.tileVoltaSmooth);  // West wall lintel above W9A
   addTiledBox(3.00, 3.108, 1.04, 1.06, 9.68, 10.93, MAT.tileVoltaSmooth, false, false); // Tiled W9A window sill
 
-  // --- Windows, Motorized Roller Shutters (תריסי גלילה חשמליים), Curtains & Blinds ---
+  // --- Windows, Motorized Roller Shutters (תריסי גלילה חשמליים), Interactive Curtains & Blinds ---
   const windowShutters = [];
+  const interactiveCurtains = [];
+  const curtainHitTargets = [];
+  const _curtainHitProxyMat = new THREE.MeshBasicMaterial({
+    transparent: true, opacity: 0.0, depthWrite: false, colorWrite: false, side: THREE.DoubleSide
+  });
+
   function addWindowAssembly(x1, z1, x2, z2, y0, y1, opts) {
     const isH = Math.abs(x2 - x1) > Math.abs(z2 - z1);
     const len = isH ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
@@ -835,30 +842,138 @@
       fullH
     });
 
-    // Soft Roman blind on upper portion
+    // Interactive Pleated Roman Blind (click/tap to lower & raise smoothly!)
     if (opts.romanBlind) {
-      const bh = h * 0.34;
-      const blind = new THREE.Mesh(new THREE.BoxGeometry(len + 0.06, bh, 0.025), MAT.sheerCurtain);
-      blind.position.set(0, h / 2 - bh / 2 + 0.04, opts.inwardSign * 0.14);
-      grp.add(blind);
-    }
-    // Flowing floor-to-ceiling sheer curtain panels on sides
-    if (opts.sheerDrape) {
-      for (const side of [-1, 1]) {
-        const cw = Math.min(0.55, len * 0.26);
-        const drape = new THREE.Mesh(new THREE.BoxGeometry(cw, 2.58, 0.05), MAT.sheerCurtain);
-        drape.position.set(side * (len / 2 - cw * 0.35), 1.31 - cy, opts.inwardSign * 0.18);
-        grp.add(drape);
+      const openBH = Math.max(0.24, h * 0.26);
+      const closedBH = Math.max(openBH + 0.10, h - 0.065);
+      const bw = len - 0.03;
+      const bz = opts.inwardSign * 0.11;
+      const topAnchorY = h / 2 - 0.035;
+
+      const headrail = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.02, 0.034, 0.040), MAT.doorInteriorWhite);
+      headrail.position.set(0, h / 2 - 0.018, bz);
+      grp.add(headrail);
+
+      const folds = 5;
+      const rGeo = new THREE.PlaneGeometry(bw, 1.0, 1, folds * 6);
+      rGeo.translate(0, -0.5, 0); // Anchored at top (y=0) down to y=-1
+      const rPos = rGeo.attributes.position;
+      for (let i = 0; i < rPos.count; i++) {
+        const vNorm = -rPos.getY(i); // 0 at top .. 1 at bottom
+        const pleat = Math.abs(Math.sin(vNorm * Math.PI * folds)) * 0.020;
+        rPos.setZ(i, opts.inwardSign * pleat);
       }
+      rGeo.computeVertexNormals();
+      const blindMesh = new THREE.Mesh(rGeo, MAT.romanBlindLinen);
+      blindMesh.position.set(0, topAnchorY, bz);
+      grp.add(blindMesh);
+
+      const ribs = [];
+      for (let f = 1; f <= folds; f++) {
+        const isBottom = f === folds;
+        const rib = new THREE.Mesh(
+          new THREE.BoxGeometry(bw, isBottom ? 0.014 : 0.006, isBottom ? 0.012 : 0.007),
+          isBottom ? MAT.doorInteriorWhite : MAT.cabinetCashmere
+        );
+        grp.add(rib);
+        ribs.push(rib);
+      }
+
+      const hitProxy = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.08, 1.0, 0.18), _curtainHitProxyMat);
+      grp.add(hitProxy);
+
+      const entry = {
+        kind: 'roman',
+        target: 0,
+        progress: 0,
+        applyProgress(p) {
+          const ep = p * p * (3 - 2 * p);
+          const curBH = openBH + (closedBH - openBH) * ep;
+          blindMesh.scale.set(1, curBH, 1 - 0.62 * ep);
+          for (let fi = 0; fi < ribs.length; fi++) {
+            ribs[fi].position.set(0, topAnchorY - (curBH * (fi + 1)) / folds, bz + opts.inwardSign * (0.005 * (1 - 0.5 * ep)));
+          }
+          hitProxy.scale.set(1, curBH + 0.12, 1);
+          hitProxy.position.set(0, topAnchorY - (curBH - 0.02) / 2, bz);
+        }
+      };
+      entry.applyProgress(0);
+      for (const hm of [headrail, blindMesh, hitProxy, ...ribs]) {
+        hm.userData.curtainEntry = entry;
+        curtainHitTargets.push(hm);
+      }
+      interactiveCurtains.push(entry);
+    }
+
+    // Interactive Floor-to-Ceiling Wave-Pleated Sheer Side Curtains (click/tap to draw closed & open!)
+    if (opts.sheerDrape) {
+      const dz = opts.inwardSign * (opts.drapeOffset || 0.225);
+      const totalSpan = len + 0.12;
+      const cwOpen = Math.min(0.54, len * 0.22);
+      const cwClosed = totalSpan / 2;
+      const ch = 2.66;
+
+      const track = new THREE.Mesh(new THREE.BoxGeometry(totalSpan + 0.04, 0.020, 0.036), MAT.doorInteriorWhite);
+      track.position.set(0, 2.690 - cy, dz);
+      grp.add(track);
+      const trackHit = new THREE.Mesh(new THREE.BoxGeometry(totalSpan + 0.10, 0.16, 0.18), _curtainHitProxyMat);
+      trackHit.position.set(0, 2.65 - cy, dz);
+      grp.add(trackHit);
+
+      const panelsArr = [];
+      for (const side of [-1, 1]) {
+        const dGeo = new THREE.PlaneGeometry(1.0, ch, 32, 1);
+        const dPos = dGeo.attributes.position;
+        for (let i = 0; i < dPos.count; i++) {
+          const u = dPos.getX(i) + 0.5; // 0..1 across curtain panel
+          const wave = Math.sin(u * Math.PI * 9.0) * 0.022;
+          dPos.setZ(i, wave);
+        }
+        dGeo.computeVertexNormals();
+        const drape = new THREE.Mesh(dGeo, MAT.sheerCurtain);
+        drape.position.set(0, 1.35 - cy, dz);
+        grp.add(drape);
+
+        const drapeHit = new THREE.Mesh(new THREE.BoxGeometry(1.0, ch, 0.18), _curtainHitProxyMat);
+        drapeHit.position.set(0, 1.35 - cy, dz);
+        grp.add(drapeHit);
+
+        panelsArr.push({ side, drape, hit: drapeHit });
+      }
+
+      const entry = {
+        kind: 'sheer',
+        target: 0,
+        progress: 0,
+        applyProgress(p) {
+          const ep = p * p * (3 - 2 * p);
+          const curW = cwOpen + (cwClosed - cwOpen) * ep;
+          const waveDepth = 1.0 - 0.38 * ep;
+          for (let si = 0; si < panelsArr.length; si++) {
+            const item = panelsArr[si];
+            const cxLocal = item.side * (totalSpan / 2 - curW / 2);
+            item.drape.scale.set(curW, 1, waveDepth);
+            item.drape.position.x = cxLocal;
+            item.hit.scale.set(curW + 0.14, 1, 1);
+            item.hit.position.x = cxLocal;
+          }
+        }
+      };
+      entry.applyProgress(0);
+      for (const hm of [track, trackHit, ...panelsArr.map(x => x.drape), ...panelsArr.map(x => x.hit)]) {
+        hm.userData.curtainEntry = entry;
+        curtainHitTargets.push(hm);
+      }
+      interactiveCurtains.push(entry);
     }
     worldGroup.add(grp);
   }
 
   addWindowAssembly(0.23, -0.17, 1.63, -0.17, 0.20, 2.20, { panels: 2, romanBlind: true, inwardSign: 1 });   // W1 Master N
-  addWindowAssembly(-0.17, 0.23, -0.17, 1.63, 0.20, 2.20, { panels: 2, sheerDrape: true, inwardSign: 1 });   // W2 Master W
+  addWindowAssembly(-0.17, 0.23, -0.17, 1.63, 0.20, 2.20, { panels: 2, sheerDrape: true, drapeOffset: 0.225, inwardSign: 1 }); // W2 Master W
   addWindowAssembly(3.67, -0.17, 4.27, -0.17, 0.60, 2.30, { panels: 1, frosted: true, inwardSign: 1 });      // W3 Master Bath
   addWindowAssembly(5.60, 1.72, 6.50, 1.72, 0.20, 2.20, { panels: 1, romanBlind: true, inwardSign: 1 });     // W4 Kitchen
-  addWindowAssembly(7.68, 1.72, 10.68, 1.72, 0.00, 2.20, { vitrineOpen: true, sheerDrape: true, inwardSign: 1 }); // W5 Vitrine
+  addWindowAssembly(7.68, 1.72, 10.68, 1.72, 0.00, 2.20, { vitrineOpen: true, sheerDrape: true, drapeOffset: 0.285, inwardSign: 1 }); // W5 Vitrine
   addWindowAssembly(11.25, 1.76, 12.15, 1.76, 0.20, 2.20, { panels: 1, romanBlind: true, inwardSign: 1 });   // W6 Living NE
   addWindowAssembly(-0.14, 4.70, -0.14, 6.10, 0.20, 2.20, { panels: 2, romanBlind: true, inwardSign: 1 });   // W7 Study 2
   addWindowAssembly(-0.14, 6.70, -0.14, 8.10, 0.20, 2.20, { panels: 2, romanBlind: true, inwardSign: 1 });   // W8 Bed 3
@@ -873,13 +988,13 @@
     worldGroup.add(slat);
   }
 
-  // --- Doors (Hamadia White Interior Doors, Graphite Main Entrance Door, Mamad Door) ---
+  // --- Doors (White Interior Doors, Graphite Main Entrance Door, Mamad Door) ---
   function addDoorAssembly(opts) {
     const { x1, z1, x2, z2, h, hingeX, hingeZ, closedAngle, openAngle, startOpen, mat, handleMat } = opts;
     const isH = Math.abs(x2 - x1) > Math.abs(z2 - z1);
     const width = isH ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
     const frameDepth = opts.frameDepth || 0.12;
-    const frameMat = opts.frameMat || MAT.doorHamadiaWhite;
+    const frameMat = opts.frameMat || MAT.doorInteriorWhite;
 
     // Door Frame Jambs & Header
     const fGrp = new THREE.Group();
@@ -897,7 +1012,7 @@
     const pivot = new THREE.Group();
     pivot.position.set(hingeX, 0, hingeZ);
     const leafW = width - 0.04;
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, h - 0.03, 0.042), mat || MAT.doorHamadiaWhite);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, h - 0.03, 0.042), mat || MAT.doorInteriorWhite);
     leaf.position.set(leafW / 2, (h - 0.03) / 2, 0);
     leaf.castShadow = true;
     leaf.receiveShadow = true;
@@ -920,7 +1035,7 @@
     interactiveDoors.push({ pivot, leaf, isOpen: !!startOpen, closedAngle, openAngle });
   }
 
-  // D1 Main Entrance Door (closed, dark graphite interior face per Shira render!)
+  // D1 Main Entrance Door (closed, dark graphite interior face per approved render!)
   addDoorAssembly({
     x1: 11.40, z1: 7.86, x2: 12.35, z2: 7.86, h: 2.10,
     hingeX: 12.33, hingeZ: 7.86, closedAngle: Math.PI, openAngle: Math.PI / 2 + 0.12,
@@ -954,9 +1069,9 @@
   // D7 Laundry Portal: clean white cased frame (NO door leaf per user instruction!)
   const d7Frame = new THREE.Group();
   d7Frame.position.set(4.20, 1.125, 9.53);
-  const d7L = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.25, 0.12), MAT.doorHamadiaWhite); d7L.position.x = -0.39; d7Frame.add(d7L);
-  const d7R = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.25, 0.12), MAT.doorHamadiaWhite); d7R.position.x = 0.39; d7Frame.add(d7R);
-  const d7T = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.035, 0.12), MAT.doorHamadiaWhite); d7T.position.y = 1.11; d7Frame.add(d7T);
+  const d7L = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.25, 0.12), MAT.doorInteriorWhite); d7L.position.x = -0.39; d7Frame.add(d7L);
+  const d7R = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.25, 0.12), MAT.doorInteriorWhite); d7R.position.x = 0.39; d7Frame.add(d7R);
+  const d7T = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.035, 0.12), MAT.doorInteriorWhite); d7T.position.y = 1.11; d7Frame.add(d7T);
   worldGroup.add(d7Frame);
 
   // D8 Internal Storage (open inward East)
@@ -1008,7 +1123,7 @@
       fm.receiveShadow = true;
       ceilingGroup.add(fm);
     }
-    // Centered waterproof exterior ceiling light fixture `1f` (per Shira's electrical plan p.5)
+    // Centered waterproof exterior ceiling light fixture `1f` (per electrical plan p.5)
     const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.032, 24), MAT.aluGraphite);
     bezel.position.set(7.98, 2.684, 0.15);
     ceilingGroup.add(bezel);
@@ -1017,15 +1132,17 @@
     ceilingGroup.add(diffuser);
   })();
 
-  // Dropped Gypsum Ceilings (exact per VER1 & Negev elevations!)
+  // Dropped Gypsum Ceilings (exact per architectural & bathroom elevations!)
   addCeilingBox(5.50, 7.05, 11.40, 7.80, 2.20, 2.82);  // Entry Closet AC Soffit (H=2.20m)
-  addCeilingBox(3.10, 5.20, 5.50, 7.65, 2.20, 2.82);   // Corridor AC Soffit (H=2.20m)
+  addCeilingBox(3.10, 5.20, 4.60, 6.60, 2.20, 2.82);   // Corridor AC Soffit West of Fridge Niche (H=2.20m)
+  addCeilingBox(3.10, 6.60, 5.50, 7.65, 2.20, 2.82);   // Corridor AC Soffit South of Fridge Niche (H=2.20m)
   addCeilingBox(5.45, 7.65, 6.45, 9.80, 2.20, 2.82);   // Mamad vestibule Soffit (H=2.20m)
   addCeilingBox(3.10, 7.70, 5.35, 9.53, 2.25, 2.82);   // General Bath (H=2.25m)
   addCeilingBox(3.10, 9.53, 4.90, 11.05, 2.35, 2.82);  // Laundry Room (H=2.35m)
   addCeilingBox(2.74, 0.00, 4.80, 2.30, 2.50, 2.82);   // Master Bath (H=2.50m)
   addCeilingBox(4.20, 2.35, 4.80, 5.20, 2.50, 2.82);   // Master Vestibule wardrobe soffit (H=2.50m)
-  addCeilingBox(4.60, 5.30, 5.55, 6.35, 2.55, 2.82);   // Bulkhead above Fridge/Tall cabinets
+  addCeilingBox(4.80, 4.79, 5.53, 5.39, 2.52, 2.82);   // Bulkhead above 60cm Oven/Microwave column
+  addCeilingBox(4.60, 5.39, 5.53, 6.35, 2.52, 2.82);   // Bulkhead above 96cm Fridge niche
   registerCircuit('master_vestibule', 'תאורת מבואת ארון הורים', 3.65, 2.35, 3.80, 0.55, 1.02, 4.5, 5.5, 0xfff0dc);
 
   // 4.00m White/Black Linear AC Slot Diffuser on Entry Soffit face (z=7.048, y=2.45)
@@ -1033,7 +1150,7 @@
   acGrille.position.set(8.65, 2.46, 7.05);
   ceilingGroup.add(acGrille);
   for (let s = -1; s <= 1; s++) {
-    const louver = new THREE.Mesh(new THREE.BoxGeometry(3.94, 0.015, 0.026), MAT.doorHamadiaWhite);
+    const louver = new THREE.Mesh(new THREE.BoxGeometry(3.94, 0.015, 0.026), MAT.doorInteriorWhite);
     louver.position.set(8.65, 2.46 + s * 0.032, 7.05);
     ceilingGroup.add(louver);
   }

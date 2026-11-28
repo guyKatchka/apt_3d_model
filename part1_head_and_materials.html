@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>סיור תלת-ממדי — דירה 32, בניין 1, פארק אפעל (משפחת קצ'קה)</title>
+<title>katchka_apt_3d_model</title>
 <style>
   :root {
     --bg-glass: rgba(20, 24, 31, 0.78);
@@ -254,8 +254,8 @@
   <div id="top-bar">
     <div id="brand-box" class="hud-panel">
       <div>
-        <div id="brand-title">פארק אפעל · בניין 1 · דירה 32</div>
-        <div id="brand-sub">סיור תלת-ממדי אינטראקטיבי בקנה מידה 1:1 (משפחת קצ'קה)</div>
+        <div id="brand-title">katchka_apt_3d_model</div>
+        <div id="brand-sub">סיור תלת-ממדי אינטראקטיבי בקנה מידה 1:1</div>
       </div>
     </div>
     <div id="action-buttons" class="hud-panel">
@@ -303,7 +303,7 @@
 
 <!-- Desktop Controls Hint -->
 <div id="controls-hint">
-  <strong>תנועה:</strong> W A S D / חצים או לחיצה כפולה על הרצפה · <strong>סיבוב מבט:</strong> Q / E או גרירת עכבר · <strong>בית בובות:</strong> סיבוב בגרירה / Q E וזום בגלגלת
+  <strong>תנועה:</strong> W A S D או מקשי החיצים (↑ ↓ ← →) · <strong>סיבוב מבט:</strong> Q / E או גרירת עכבר · <strong>לחיצה:</strong> דלתות / וילונות / קונסולה / ארונות ומכשירי מטבח
 </div>
 
 <!-- THREE_BUNDLE_PLACEHOLDER -->
@@ -685,7 +685,7 @@
     };
   }
 
-  // Shared PBR Material Library matching exact Negev 30.6.26 quote, Nobilia, Ferbitel & user photos
+  // Shared PBR Material Library matching exact architectural specifications & reference photos
   const MAT = {
     wallWhite: new THREE.MeshStandardMaterial({ color: 0xf4f1eb, roughness: 0.88, envMapIntensity: 0.18 }),
     wallExterior: new THREE.MeshStandardMaterial({ color: 0xe6e1d8, roughness: 0.9, envMapIntensity: 0.15 }),
@@ -737,13 +737,13 @@
       emissive: 0xe6dcc8, emissiveIntensity: 0.04,
       roughness: 0.54, metalness: 0.0, envMapIntensity: 0.04
     }),
-    nobiliaCashmere: new THREE.MeshStandardMaterial({ color: 0xdcd5cb, roughness: 0.40, envMapIntensity: 0.28 }),
-    // Darker Smoked Walnut-Oak matching Shira's kitchen renders (kitchen_1.jpg RGB ~ #867462 under scene lights!)
+    cabinetCashmere: new THREE.MeshStandardMaterial({ color: 0xdcd5cb, roughness: 0.40, envMapIntensity: 0.28 }),
+    // Darker Smoked Walnut-Oak matching approved kitchen renders (kitchen_1.jpg RGB ~ #867462 under scene lights!)
     kitchenDarkOak: new THREE.MeshStandardMaterial({
       map: createWoodGrainVertical('#715d4b', 'rgba(32,20,10,0.28)'),
       roughness: 0.50, envMapIntensity: 0.18
     }),
-    nobiliaOak: new THREE.MeshStandardMaterial({
+    cabinetOak: new THREE.MeshStandardMaterial({
       map: createWoodGrainVertical('#9d866d', 'rgba(62,44,28,0.16)'),
       roughness: 0.48, envMapIntensity: 0.24
     }),
@@ -771,7 +771,7 @@
       map: createCombedFlutedTexture('#e6e2dc', '#cfc9c0', 54, 2, 1),
       bumpMap: flutedEntryBump, bumpScale: 0.016, roughness: 0.55, envMapIntensity: 0.22
     }),
-    doorHamadiaWhite: new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.38, envMapIntensity: 0.28 }),
+    doorInteriorWhite: new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.38, envMapIntensity: 0.28 }),
     doorEntryGraphite: new THREE.MeshStandardMaterial({ color: 0x35383d, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.40 }),
     aluGraphite: new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.34, metalness: 0.55, envMapIntensity: 0.50 }),
     aluSilverTrack: new THREE.MeshStandardMaterial({ color: 0xb4b8be, roughness: 0.30, metalness: 0.76, envMapIntensity: 0.55 }),
@@ -823,7 +823,12 @@
       color: 0xe9eef2, transparent: true, opacity: 0.68, roughness: 0.52, depthWrite: false
     }),
     sheerCurtain: new THREE.MeshStandardMaterial({
-      color: 0xfaf9f6, transparent: true, opacity: 0.50, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false
+      map: createWovenFabricTexture('#faf8f3', 22, 22, 333),
+      color: 0xfcfaf6, transparent: true, opacity: 0.54, roughness: 0.88, side: THREE.DoubleSide, depthWrite: false
+    }),
+    romanBlindLinen: new THREE.MeshStandardMaterial({
+      map: createWovenFabricTexture('#f4efe6', 18, 18, 444),
+      color: 0xf7f3eb, transparent: true, opacity: 0.78, roughness: 0.88, side: THREE.DoubleSide, depthWrite: false
     }),
     mirrorSurface: new THREE.MeshStandardMaterial({ color: 0xeaf0f5, roughness: 0.03, metalness: 0.95, envMapIntensity: 1.15 }),
     // Turned-off matte/satin black OLED TV screen
