@@ -288,17 +288,17 @@
 
     // West Section: 3 chamfered cashmere doors (X = 6.55 .. 8.05)
     for (let i = 0; i < 3; i++) {
-      rbox(0.494, 2.18, 0.42, 0.008, MAT.cabinetCashmere, 6.80 + i * 0.50, 1.10, 7.58);
+      tagColorZone(rbox(0.494, 2.18, 0.42, 0.008, MAT.entryDoorsCab, 6.80 + i * 0.50, 1.10, 7.58), 'entryDoors');
     }
     rbox(1.50, 0.014, 0.432, 0.004, MAT.matteBlack, 7.30, 0.90, 7.58); // Sleek shadow-line handle groove
 
     // Center Fluted Console Niche (X = 8.05 .. 9.55) with OPEN upper oak shelves
-    rbox(1.50, 0.028, 0.40, 0.005, MAT.cabinetOak, 8.80, 1.82, 7.58);
-    rbox(1.50, 0.028, 0.42, 0.005, MAT.cabinetOak, 8.80, 2.185, 7.58);
-    box(1.46, 0.36, 0.022, MAT.cabinetOak, 8.80, 2.00, 7.775);
-    rbox(0.024, 0.35, 0.38, 0.004, MAT.cabinetOak, 8.80, 2.00, 7.58);
-    rbox(0.03, 2.20, 0.42, 0.005, MAT.cabinetOak, 8.065, 1.10, 7.58);
-    rbox(0.03, 2.20, 0.42, 0.005, MAT.cabinetOak, 9.535, 1.10, 7.58);
+    tagColorZone(rbox(1.50, 0.028, 0.40, 0.005, MAT.entryNicheWood, 8.80, 1.82, 7.58), 'entryNiche');
+    tagColorZone(rbox(1.50, 0.028, 0.42, 0.005, MAT.entryNicheWood, 8.80, 2.185, 7.58), 'entryNiche');
+    tagColorZone(box(1.46, 0.36, 0.022, MAT.entryNicheWood, 8.80, 2.00, 7.775), 'entryNiche');
+    tagColorZone(rbox(0.024, 0.35, 0.38, 0.004, MAT.entryNicheWood, 8.80, 2.00, 7.58), 'entryNiche');
+    tagColorZone(rbox(0.03, 2.20, 0.42, 0.005, MAT.entryNicheWood, 8.065, 1.10, 7.58), 'entryNiche');
+    tagColorZone(rbox(0.03, 2.20, 0.42, 0.005, MAT.entryNicheWood, 9.535, 1.10, 7.58), 'entryNiche');
     const fluted = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 1.82), MAT.flutedEntryPanel);
     fluted.rotation.y = Math.PI;
     fluted.position.set(8.80, 0.91, 7.77);
@@ -318,7 +318,10 @@
     const consoleBodyTargets = [];
     function tagConsoleHit(mesh, isButton) {
       consoleHitTargets.push(mesh);
-      if (!isButton) consoleBodyTargets.push(mesh);
+      if (!isButton) {
+        consoleBodyTargets.push(mesh);
+        tagColorZone(mesh, 'consoleTable');
+      }
       return mesh;
     }
 
@@ -458,15 +461,15 @@
     };
 
     // East Section: 2 chamfered cashmere doors + Rounded Oak Display End
-    rbox(0.594, 2.18, 0.42, 0.008, MAT.cabinetCashmere, 9.85, 1.10, 7.58);
-    rbox(0.594, 2.18, 0.42, 0.008, MAT.cabinetCashmere, 10.45, 1.10, 7.58);
+    tagColorZone(rbox(0.594, 2.18, 0.42, 0.008, MAT.entryDoorsCab, 9.85, 1.10, 7.58), 'entryDoors');
+    tagColorZone(rbox(0.594, 2.18, 0.42, 0.008, MAT.entryDoorsCab, 10.45, 1.10, 7.58), 'entryDoors');
     rbox(1.20, 0.014, 0.432, 0.004, MAT.matteBlack, 10.15, 0.90, 7.58);
-    cyl(0.21, 0.21, 0.72, 24, MAT.cabinetOak, 10.98, 0.36, 7.58);
-    rbox(0.24, 0.72, 0.42, 0.006, MAT.cabinetOak, 10.87, 0.36, 7.58);
-    cyl(0.21, 0.21, 0.68, 24, MAT.cabinetOak, 10.98, 1.86, 7.58);
-    rbox(0.24, 0.68, 0.42, 0.006, MAT.cabinetOak, 10.87, 1.86, 7.58);
-    box(0.42, 0.80, 0.22, MAT.cabinetOak, 10.96, 1.12, 7.68);
-    cyl(0.21, 0.21, 0.025, 24, MAT.cabinetOak, 10.98, 1.12, 7.58);
+    tagColorZone(cyl(0.21, 0.21, 0.72, 24, MAT.entryNicheWood, 10.98, 0.36, 7.58), 'entryNiche');
+    tagColorZone(rbox(0.24, 0.72, 0.42, 0.006, MAT.entryNicheWood, 10.87, 0.36, 7.58), 'entryNiche');
+    tagColorZone(cyl(0.21, 0.21, 0.68, 24, MAT.entryNicheWood, 10.98, 1.86, 7.58), 'entryNiche');
+    tagColorZone(rbox(0.24, 0.68, 0.42, 0.006, MAT.entryNicheWood, 10.87, 1.86, 7.58), 'entryNiche');
+    tagColorZone(box(0.42, 0.80, 0.22, MAT.entryNicheWood, 10.96, 1.12, 7.68), 'entryNiche');
+    tagColorZone(cyl(0.21, 0.21, 0.025, 24, MAT.entryNicheWood, 10.98, 1.12, 7.58), 'entryNiche');
     const arch = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 14, 28, Math.PI), MAT.ceramicWhite);
     arch.position.set(10.96, 1.14, 7.54);
     worldGroup.add(arch);
@@ -568,7 +571,7 @@
 
     // Hinged Cabinet / Appliance Door (rotates cleanly around vertical hinge on 'south' [+Z] or 'north' [-Z] edge)
     function addHingedDoor(opts) {
-      const { frontX, cy, cz, thick, h, w, mat, hingeSide, maxAngle, noShadow, label, buildExtra } = opts;
+      const { frontX, cy, cz, thick, h, w, mat, hingeSide, maxAngle, noShadow, label, buildExtra, colorZone } = opts;
       const hingeZ = (hingeSide === 'south') ? (cz + w / 2 - 0.006) : (cz - w / 2 + 0.006);
       const leafZ = cz - hingeZ;
       const openRotY = (hingeSide === 'south') ? -(maxAngle || 1.50) : (maxAngle || 1.50);
@@ -579,6 +582,7 @@
 
       const leaf = rbox(thick || 0.024, h, w, 0.006, mat, 0, 0, leafZ, pivot);
       if (noShadow) leaf.castShadow = false;
+      if (colorZone) tagColorZone(leaf, colorZone);
       if (buildExtra) buildExtra(pivot, leafZ);
 
       const item = {
@@ -606,12 +610,14 @@
       const dist = pullDist || 0.47;
       const bDepth = boxDepth || 0.46;
       const boxW = frontW - 0.036;
+      const frontMat = opts.frontMat || (pullDir === 1 ? MAT.kitchenMainCab : MAT.kitchenIslandCab);
+      const zoneId = opts.colorZone || (pullDir === 1 ? 'kitchenMainCab' : 'kitchenIslandCab');
 
       const drawerGrp = new THREE.Group();
       worldGroup.add(drawerGrp);
 
-      // Front Cashmere panel + subtle top beveled grip lip
-      rbox(0.024, frontH, frontW, 0.006, MAT.cabinetCashmere, frontX, cy, cz, drawerGrp);
+      // Front panel + subtle top beveled grip lip
+      tagColorZone(rbox(0.024, frontH, frontW, 0.006, frontMat, frontX, cy, cz, drawerGrp), zoneId);
       kBox(0.016, 0.008, frontW - 0.008, gRailMat, frontX - pullDir * 0.008, cy + frontH / 2 - 0.003, cz, drawerGrp);
 
       const cxBox = frontX - pullDir * (bDepth / 2 + 0.010);
@@ -800,9 +806,9 @@
     }
 
     // Above-Fridge Deep Cashmere 2-Door Touch Cabinet (Y = 1.86 .. 2.52, 1 internal shelf per signed plan!)
-    addHollowCarcass(4.90, 5.50, 1.86, 2.52, 5.39, 6.35, MAT.cabinetCashmere, '+x', [2.19]);
-    addHingedDoor({ frontX: 5.51, cy: 2.19, cz: 5.63, thick: 0.024, h: 0.655, w: 0.472, mat: MAT.cabinetCashmere, hingeSide: 'north', label: 'ארון מעל מקרר' });
-    addHingedDoor({ frontX: 5.51, cy: 2.19, cz: 6.11, thick: 0.024, h: 0.655, w: 0.472, mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון מעל מקרר' });
+    addHollowCarcass(4.90, 5.50, 1.86, 2.52, 5.39, 6.35, MAT.kitchenMainCab, '+x', [2.19]);
+    addHingedDoor({ frontX: 5.51, cy: 2.19, cz: 5.63, thick: 0.024, h: 0.655, w: 0.472, mat: MAT.kitchenMainCab, hingeSide: 'north', label: 'ארון מעל מקרר', colorZone: 'kitchenMainCab' });
+    addHingedDoor({ frontX: 5.51, cy: 2.19, cz: 6.11, thick: 0.024, h: 0.655, w: 0.472, mat: MAT.kitchenMainCab, hingeSide: 'south', label: 'ארון מעל מקרר', colorZone: 'kitchenMainCab' });
 
     // =========================================================================
     // B. 60cm Built-In Tall Column (Z = 4.79 .. 5.39):
@@ -810,9 +816,9 @@
     //    Microwave (Y=1.27..1.63) | Closed-Door Shelf Bay (Y=1.64..1.85) | Upper Touch Cabinet (Y=1.86..2.52)
     // =========================================================================
     kBox(0.56, 0.10, 0.60, plinthMat, 5.18, 0.05, 5.09);
-    rbox(0.624, 2.42, 0.022, 0.004, MAT.cabinetCashmere, 5.212, 1.31, 4.801); // Full-depth North cheek facing sink!
-    kBox(0.60, 2.42, 0.018, MAT.cabinetCashmere, 5.20, 1.31, 5.381);          // South cheek adjacent to fridge
-    kBox(0.020, 2.42, 0.58, MAT.cabinetCashmere, 4.91, 1.31, 5.09);           // Back panel
+    tagColorZone(rbox(0.624, 2.42, 0.022, 0.004, MAT.kitchenMainCab, 5.212, 1.31, 4.801), 'kitchenMainCab'); // Full-depth North cheek facing sink!
+    tagColorZone(kBox(0.60, 2.42, 0.018, MAT.kitchenMainCab, 5.20, 1.31, 5.381), 'kitchenMainCab');          // South cheek adjacent to fridge
+    kBox(0.020, 2.42, 0.58, MAT.kitchenMainCab, 4.91, 1.31, 5.09);           // Back panel
 
     // 1) Lower 2 Compact Touch Drawers (Y = 0.10 .. 0.668 — ~27.4cm each so Oven starts ~23cm below Sink Countertop!)
     addHollowCarcass(4.91, 5.49, 0.10, 0.668, 4.81, 5.38, carcassInMat, '+x', []);
@@ -905,7 +911,7 @@
       const klapaPivot = new THREE.Group();
       klapaPivot.position.set(5.502, 1.848, 5.095); // Top horizontal hinge line!
       worldGroup.add(klapaPivot);
-      rbox(0.024, 0.212, 0.584, 0.006, MAT.cabinetCashmere, 0.010, -0.103, 0, klapaPivot);
+      tagColorZone(rbox(0.024, 0.212, 0.584, 0.006, MAT.kitchenMainCab, 0.010, -0.103, 0, klapaPivot), 'kitchenMainCab');
 
       // Dual inner lift-mechanism side housings + dynamic gas-strut arms on North & South walls
       const strutArms = [];
@@ -952,7 +958,7 @@
     addHollowCarcass(4.91, 5.49, 1.860, 2.520, 4.81, 5.38, carcassInMat, '+x', [2.19]);
     addHingedDoor({
       frontX: 5.512, cy: 2.190, cz: 5.095, thick: 0.024, h: 0.655, w: 0.584,
-      mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון עליון מעל הקלפה'
+      mat: MAT.kitchenMainCab, hingeSide: 'south', label: 'ארון עליון מעל הקלפה', colorZone: 'kitchenMainCab'
     });
 
     // =========================================================================
@@ -961,7 +967,7 @@
     // =========================================================================
     kBox(0.54, 0.10, 0.64, plinthMat, 5.17, 0.05, 2.27); // North plinth (Z=1.95..2.59)
     kBox(0.54, 0.10, 1.60, plinthMat, 5.17, 0.05, 3.99); // Sink + South plinth (Z=3.19..4.79)
-    rbox(0.024, 0.752, 0.028, 0.003, MAT.cabinetCashmere, 5.495, 0.481, 1.965); // 3cm North wall filler
+    tagColorZone(rbox(0.024, 0.752, 0.028, 0.003, MAT.kitchenMainCab, 5.495, 0.481, 1.965), 'kitchenMainCab'); // 3cm North wall filler
     // Continuous recessed G-rail channel strip under countertop (Y = 0.862..0.882) on drawer & sink modules
     kBox(0.026, 0.022, 0.61, gRailMat, 5.475, 0.870, 2.285);
     kBox(0.026, 0.022, 1.60, gRailMat, 5.475, 0.870, 3.99);
@@ -998,8 +1004,8 @@
     rbox(0.34, 0.34, 0.28, 0.012, drawerMetalMat, 5.22, 0.29, 3.48); // Grey waste bin
     rbox(0.34, 0.34, 0.28, 0.012, foodGreenMat,   5.22, 0.29, 3.80); // Green recycling bin
     cyl(0.032, 0.036, 0.20, 12, foodBlueMat, 5.18, 0.22, 4.04);      // Detergent bottle
-    addHingedDoor({ frontX: 5.495, cy: 0.481, cz: 3.44, thick: 0.024, h: 0.752, w: 0.490, mat: MAT.cabinetCashmere, hingeSide: 'north', label: 'דלת ימין מתחת לכיור' });
-    addHingedDoor({ frontX: 5.495, cy: 0.481, cz: 3.94, thick: 0.024, h: 0.752, w: 0.490, mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'דלת שמאל מתחת לכיור' });
+    addHingedDoor({ frontX: 5.495, cy: 0.481, cz: 3.44, thick: 0.024, h: 0.752, w: 0.490, mat: MAT.kitchenMainCab, hingeSide: 'north', label: 'דלת ימין מתחת לכיור', colorZone: 'kitchenMainCab' });
+    addHingedDoor({ frontX: 5.495, cy: 0.481, cz: 3.94, thick: 0.024, h: 0.752, w: 0.490, mat: MAT.kitchenMainCab, hingeSide: 'south', label: 'דלת שמאל מתחת לכיור', colorZone: 'kitchenMainCab' });
 
     // 3) 60cm Built-Under Silver/Stainless Dishwasher (Z = 2.59 .. 3.19 — with Opposite-Drawer Collision Bounce!)
     let dishwasherItem = null;
@@ -1207,7 +1213,7 @@
     for (const [cz, cw, hSide] of [[3.45, 0.525, 'north'], [3.985, 0.525, 'south'], [4.52, 0.525, 'south']]) {
       addHingedDoor({
         frontX: 5.26, cy: 2.03, cz, thick: 0.022, h: 0.96, w: cw,
-        mat: MAT.kitchenDarkOak, hingeSide: hSide, noShadow: true, label: 'ארון מטבח עליון'
+        mat: MAT.kitchenDarkOak, hingeSide: hSide, noShadow: true, label: 'ארון מטבח עליון', colorZone: 'kitchenUpper'
       });
     }
 
@@ -1215,12 +1221,12 @@
     for (const [cz, hSide] of [[2.275, 'north'], [2.875, 'south']]) {
       addHingedDoor({
         frontX: 5.26, cy: 2.21, cz, thick: 0.022, h: 0.60, w: 0.59,
-        mat: MAT.kitchenDarkOak, hingeSide: hSide, noShadow: true, label: 'ארון מטבח עליון'
+        mat: MAT.kitchenDarkOak, hingeSide: hSide, noShadow: true, label: 'ארון מטבח עליון', colorZone: 'kitchenUpper'
       });
     }
-    const uShelf = rbox(0.37, 0.025, 1.20, 0.005, MAT.kitchenDarkOak, 5.085, 1.562, 2.575); uShelf.castShadow = false;
-    const uSide = rbox(0.022, 0.35, 0.37, 0.004, MAT.kitchenDarkOak, 5.085, 1.73, 1.98); uSide.castShadow = false;
-    const uBack = kBox(0.02, 0.35, 1.20, MAT.kitchenDarkOak, 4.915, 1.73, 2.575, worldGroup, true);
+    const uShelf = tagColorZone(rbox(0.37, 0.025, 1.20, 0.005, MAT.kitchenDarkOak, 5.085, 1.562, 2.575), 'kitchenUpper'); uShelf.castShadow = false;
+    const uSide = tagColorZone(rbox(0.022, 0.35, 0.37, 0.004, MAT.kitchenDarkOak, 5.085, 1.73, 1.98), 'kitchenUpper'); uSide.castShadow = false;
+    const uBack = tagColorZone(kBox(0.02, 0.35, 1.20, MAT.kitchenDarkOak, 4.915, 1.73, 2.575, worldGroup, true), 'kitchenUpper');
     addShelfPottedPlant(5.10, 1.575, 2.30, 0.94);
     makeVase([[0, 0], [0.032, 0], [0.038, 0.05], [0.030, 0.09]], MAT.ceramicWhite, 5.12, 1.575, 2.82);
     makeVase([[0, 0], [0.028, 0], [0.034, 0.04], [0.026, 0.08]], MAT.cabinetCashmere, 5.12, 1.575, 2.95);
@@ -1234,7 +1240,7 @@
     kBox(0.58, 0.10, 2.94, plinthMat, 6.92, 0.05, 3.70);
     kBox(0.92, 0.10, 1.04, plinthMat, 7.10, 0.05, 2.75);
     kBox(0.026, 0.022, 2.90, gRailMat, 6.628, 0.870, 3.73); // Inner G-rail shadow channel under island stone
-    rbox(0.024, 0.752, 0.046, 0.003, MAT.cabinetCashmere, 6.608, 0.481, 2.255); // 5cm North filler
+    tagColorZone(rbox(0.024, 0.752, 0.046, 0.003, MAT.kitchenIslandCab, 6.608, 0.481, 2.255), 'kitchenIslandCab'); // 5cm North filler
 
     // Hollow inner carcasses for the 4 island modules (X = 6.62..7.22, open toward '-x'!)
     addHollowCarcass(6.62, 7.22, 0.10, 0.865, 2.28, 2.68, carcassInMat, '-x', []);
@@ -1319,19 +1325,14 @@
     addHollowCarcass(7.23, 7.575, 0.10, 0.875, 2.28, 3.27, carcassInMat, '+x', [0.355, 0.615]);
     addPlatesStack(worldGroup, 7.40, 0.12, 2.55, 0.10, 4);
     addPlatesStack(worldGroup, 7.40, 0.375, 2.95, 0.09, 4);
-    rbox(0.024, 0.765, 0.046, 0.003, MAT.cabinetCashmere, 7.588, 0.488, 2.255); // 5cm filler
-    addHingedDoor({ frontX: 7.588, cy: 0.488, cz: 2.53, thick: 0.024, h: 0.765, w: 0.490, mat: MAT.cabinetCashmere, hingeSide: 'north', label: 'ארון אי חיצוני (דלת שמאל)' });
-    addHingedDoor({ frontX: 7.588, cy: 0.488, cz: 3.03, thick: 0.024, h: 0.765, w: 0.490, mat: MAT.cabinetCashmere, hingeSide: 'south', label: 'ארון אי חיצוני (דלת ימין)' });
-    rbox(0.35, 0.78, 0.022, 0.004, MAT.cabinetCashmere, 7.415, 0.49, 3.272);    // Return side into seating recess
+    tagColorZone(rbox(0.024, 0.765, 0.046, 0.003, MAT.kitchenIslandCab, 7.588, 0.488, 2.255), 'kitchenIslandCab'); // 5cm filler
+    addHingedDoor({ frontX: 7.588, cy: 0.488, cz: 2.53, thick: 0.024, h: 0.765, w: 0.490, mat: MAT.kitchenIslandCab, hingeSide: 'north', label: 'ארון אי חיצוני (דלת שמאל)', colorZone: 'kitchenIslandCab' });
+    addHingedDoor({ frontX: 7.588, cy: 0.488, cz: 3.03, thick: 0.024, h: 0.765, w: 0.490, mat: MAT.kitchenIslandCab, hingeSide: 'south', label: 'ארון אי חיצוני (דלת ימין)', colorZone: 'kitchenIslandCab' });
+    tagColorZone(rbox(0.35, 0.78, 0.022, 0.004, MAT.kitchenIslandCab, 7.415, 0.49, 3.272), 'kitchenIslandCab');    // Return side into seating recess
 
     // Outer Island Seating Knee-Space Recess (Z = 3.28..5.18 = 190cm) in Lighter Warm Natural Oak + South Side Panel
-    const islandSeatingLightOak = new THREE.MeshStandardMaterial({
-      map: createWoodGrainVertical('#d5bd9c', 'rgba(92,64,38,0.11)'),
-      emissive: 0xc9af8b, emissiveIntensity: 0.08,
-      roughness: 0.45, envMapIntensity: 0.26
-    });
-    rbox(0.032, 0.87, 1.90, 0.006, islandSeatingLightOak, 7.24, 0.44, 4.23);
-    rbox(0.65, 0.78, 0.024, 0.005, MAT.cabinetCashmere, 6.925, 0.49, 5.178);
+    tagColorZone(rbox(0.032, 0.87, 1.90, 0.006, MAT.islandSeatingWood, 7.24, 0.44, 4.23), 'islandSeating');
+    tagColorZone(rbox(0.65, 0.78, 0.024, 0.005, MAT.kitchenIslandCab, 6.925, 0.49, 5.178), 'kitchenIslandCab');
 
     // Unified Taj Mahal 12mm Island Countertop + North Column Cladding (100% flush at X=6.60..7.60, cx=7.10!)
     addTajSlab(1.00, 0.024, 3.18, 7.10, 0.892, 3.82);
@@ -1633,6 +1634,7 @@
     for (const [lx, lz] of [[-0.42, -1.40], [1.05, -1.40], [-0.42, 1.40], [0.42, 1.40]]) {
       cyl(0.016, 0.011, 0.11, 12, MAT.brushedNickel, lx, 0.055, lz, sofaGrp);
     }
+    tagColorZone(sofaGrp, 'livingSofa');
     worldGroup.add(sofaGrp);
 
     // -----------------------------------------------------------------------
@@ -1712,24 +1714,25 @@
     addContactShadow(0, 0, 1.02, 1.02, 0.54, chair);
     // Low circular swivel/recliner base + upholstered chassis & padded front footrest apron
     cyl(0.36, 0.38, 0.04, 24, MAT.matteBlack, 0, 0.02, 0, chair);
-    rbox(0.84, 0.26, 0.82, 0.06, MAT.sofaBeige, 0, 0.20, -0.02, chair, 4);
-    const footRest = pillow(0.60, 0.22, 0.12, MAT.sofaBeige, 0, 0.23, 0.40, chair, 0.95);
+    rbox(0.84, 0.26, 0.82, 0.06, MAT.livingArmchair, 0, 0.20, -0.02, chair, 4);
+    const footRest = pillow(0.60, 0.22, 0.12, MAT.livingArmchair, 0, 0.23, 0.40, chair, 0.95);
     footRest.rotation.x = 0.18;
-    const seatC = pillow(0.60, 0.19, 0.64, MAT.sofaBeige, 0, 0.41, 0.05, chair, 1.15);
+    const seatC = pillow(0.60, 0.19, 0.64, MAT.livingArmchair, 0, 0.41, 0.05, chair, 1.15);
     seatC.rotation.x = 0.05;
     for (const sx of [-0.36, 0.36]) {
-      rbox(0.18, 0.34, 0.78, 0.065, MAT.sofaBeige, sx, 0.36, 0.0, chair, 4);
-      const armPad = pillow(0.24, 0.15, 0.76, MAT.sofaBeige, sx * 0.98, 0.55, 0.03, chair, 1.25);
+      rbox(0.18, 0.34, 0.78, 0.065, MAT.livingArmchair, sx, 0.36, 0.0, chair, 4);
+      const armPad = pillow(0.24, 0.15, 0.76, MAT.livingArmchair, sx * 0.98, 0.55, 0.03, chair, 1.25);
       armPad.rotation.z = sx > 0 ? -0.18 : 0.18;
     }
-    const backFrame = rbox(0.72, 0.68, 0.18, 0.065, MAT.sofaBeige, 0, 0.68, -0.31, chair, 4);
+    const backFrame = rbox(0.72, 0.68, 0.18, 0.065, MAT.livingArmchair, 0, 0.68, -0.31, chair, 4);
     backFrame.rotation.x = -0.24;
-    const lumbarP = pillow(0.62, 0.30, 0.20, MAT.sofaBeige, 0, 0.60, -0.20, chair, 1.22);
+    const lumbarP = pillow(0.62, 0.30, 0.20, MAT.livingArmchair, 0, 0.60, -0.20, chair, 1.22);
     lumbarP.rotation.x = -0.24;
-    const headP = pillow(0.64, 0.32, 0.22, MAT.sofaBeige, 0, 0.89, -0.28, chair, 1.28);
+    const headP = pillow(0.64, 0.32, 0.22, MAT.livingArmchair, 0, 0.89, -0.28, chair, 1.28);
     headP.rotation.x = -0.20;
     const accP = pillow(0.38, 0.24, 0.12, MAT.pillowLightCream, 0, 0.54, -0.08, chair, 1.15);
     accP.rotation.x = -0.32;
+    tagColorZone(chair, 'livingArmchair');
     worldGroup.add(chair);
 
     // Sculpted Pedestal Side Table beside recliner (glides with recliner during hosting)
@@ -1971,10 +1974,10 @@
     addCollider(0.02, 2.93, 2.22, 3.35);
     addContactShadow(1.57, 3.14, 1.38, 0.52, 0.48);
 
-    rbox(0.90, 0.12, 0.40, 0.008, MAT.lightNaturalOak, 0.47, 0.69, 3.15);
-    rbox(0.86, 0.095, 0.02, 0.006, MAT.cabinetCashmere, 0.47, 0.685, 2.95);
+    tagColorZone(rbox(0.90, 0.12, 0.40, 0.008, MAT.masterVanityWood, 0.47, 0.69, 3.15), 'masterVanityWood');
+    tagColorZone(rbox(0.86, 0.095, 0.02, 0.006, MAT.masterVanityFronts, 0.47, 0.685, 2.95), 'masterVanityFronts');
     cyl(0.012, 0.012, 0.016, 14, MAT.antiqueBrass, 0.47, 0.685, 2.935).rotation.x = Math.PI / 2;
-    rbox(0.028, 0.75, 0.40, 0.006, MAT.lightNaturalOak, 0.034, 0.375, 3.15);
+    tagColorZone(rbox(0.028, 0.75, 0.40, 0.006, MAT.masterVanityWood, 0.034, 0.375, 3.15), 'masterVanityWood');
 
     const vChair = new THREE.Group();
     vChair.position.set(0.47, 0, 2.74);
@@ -2001,11 +2004,11 @@
     makeVase([[0, 0], [0.025, 0], [0.028, 0.06], [0.012, 0.085]], MAT.roseGoldPVD, 0.18, 0.75, 3.22);
     makeVase([[0, 0], [0.020, 0], [0.024, 0.05], [0.010, 0.07]], MAT.ceramicWhite, 0.25, 0.75, 3.24);
 
-    rbox(1.30, 0.875, 0.39, 0.008, MAT.cabinetCashmere, 1.57, 0.438, 3.155);
-    rbox(1.31, 0.026, 0.405, 0.006, MAT.lightNaturalOak, 1.57, 0.888, 3.15);
+    tagColorZone(rbox(1.30, 0.875, 0.39, 0.008, MAT.masterVanityFronts, 1.57, 0.438, 3.155), 'masterVanityFronts');
+    tagColorZone(rbox(1.31, 0.026, 0.405, 0.006, MAT.masterVanityWood, 1.57, 0.888, 3.15), 'masterVanityWood');
     for (const dy of [0.13, 0.335, 0.54, 0.745]) {
       for (const dx of [1.245, 1.895]) {
-        rbox(0.635, 0.19, 0.02, 0.006, MAT.cabinetCashmere, dx, dy, 2.952);
+        tagColorZone(rbox(0.635, 0.19, 0.02, 0.006, MAT.masterVanityFronts, dx, dy, 2.952), 'masterVanityFronts');
         rbox(0.10, 0.010, 0.014, 0.003, MAT.antiqueBrass, dx, dy + 0.05, 2.94);
       }
     }
@@ -2016,7 +2019,7 @@
     //    3 wide overlapping SLIDING doors on top & bottom aluminum tracks (NO hinged swing handles!)
     addCollider(4.20, 2.35, 4.80, 5.20);
     addContactShadow(4.46, 3.775, 0.74, 2.85, 0.48);
-    box(0.53, 2.49, 2.84, MAT.cabinetCashmere, 4.535, 1.245, 3.775); // Rear carcass
+    tagColorZone(box(0.53, 2.49, 2.84, MAT.masterWardrobeCab, 4.535, 1.245, 3.775), 'masterWardrobe'); // Rear carcass
     box(0.06, 0.026, 2.84, MAT.aluSilverTrack, 4.245, 0.013, 3.775); // Bottom sliding track
     box(0.06, 0.028, 2.84, MAT.aluSilverTrack, 4.245, 2.485, 3.775); // Top sliding track
     // 3 overlapping sliding doors (~96cm each): North & South on rear track (X=4.252), Center on front track (X=4.226)
@@ -2026,7 +2029,7 @@
       [4.715, 4.252, 0.96]
     ];
     for (const [dz, dx, dw] of mSlideDoors) {
-      rbox(0.022, 2.44, dw, 0.004, MAT.cabinetCashmere, dx, 1.25, dz);
+      tagColorZone(rbox(0.022, 2.44, dw, 0.004, MAT.masterWardrobeCab, dx, 1.25, dz), 'masterWardrobe');
       // Thin vertical brushed-aluminum sliding edge grip profiles on left & right of each sliding door!
       box(0.026, 2.44, 0.014, MAT.aluSilverTrack, dx - 0.002, 1.25, dz - dw / 2 + 0.007);
       box(0.026, 2.44, 0.014, MAT.aluSilverTrack, dx - 0.002, 1.25, dz + dw / 2 - 0.007);
@@ -2106,10 +2109,10 @@
   (function buildStudyAndBedroom3() {
     addCollider(0.00, 3.45, 3.00, 4.06);
     addContactShadow(1.50, 3.75, 2.98, 0.72, 0.45);
-    box(2.96, 2.46, 0.58, MAT.doorInteriorWhite, 1.50, 1.23, 3.74);
+    tagColorZone(box(2.96, 2.46, 0.58, MAT.studyWardrobeCab, 1.50, 1.23, 3.74), 'studyWardrobe');
     for (let i = 0; i < 5; i++) {
       const dx = 0.31 + i * 0.595;
-      rbox(0.584, 2.44, 0.024, 0.007, MAT.doorInteriorWhite, dx, 1.23, 4.045);
+      tagColorZone(rbox(0.584, 2.44, 0.024, 0.007, MAT.studyWardrobeCab, dx, 1.23, 4.045), 'studyWardrobe');
       rbox(0.016, 0.65, 0.018, 0.004, MAT.matteBlack, dx + (i % 2 === 0 ? 0.22 : -0.22), 1.15, 4.062);
     }
 
@@ -2160,10 +2163,10 @@
 
     addCollider(0.00, 8.72, 3.00, 9.35);
     addContactShadow(0.90, 9.05, 1.85, 0.70, 0.45);
-    box(1.78, 2.42, 0.58, MAT.cabinetCashmere, 0.90, 1.21, 9.06);
+    tagColorZone(box(1.78, 2.42, 0.58, MAT.bed3WardrobeCab, 0.90, 1.21, 9.06), 'bed3Wardrobe');
     for (let i = 0; i < 3; i++) {
       const dx = 0.31 + i * 0.59;
-      rbox(0.58, 2.40, 0.022, 0.007, MAT.cabinetCashmere, dx, 1.21, 8.76);
+      tagColorZone(rbox(0.58, 2.40, 0.022, 0.007, MAT.bed3WardrobeCab, dx, 1.21, 8.76), 'bed3Wardrobe');
       rbox(0.016, 0.65, 0.016, 0.004, MAT.lightNaturalOak, dx + (i === 1 ? -0.22 : 0.22), 1.15, 8.745);
     }
     rbox(1.18, 0.036, 0.60, 0.012, MAT.lightNaturalOak, 2.40, 0.74, 9.05);

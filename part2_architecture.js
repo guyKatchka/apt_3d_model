@@ -318,7 +318,7 @@
     for (const [m, hex] of [
       [MAT.parkGrass, 0x5c8444], [promMat, 0xe6ddd0], [promBorderMat, 0xcfc5b6],
       [benchMat, 0x9b7650], [trunkMat, 0x6b533e], [bldgMat, 0xe6e2da],
-      [bldgBalcMat, 0xc2ccd4], [podiumMat, 0xded9cf], [MAT.floorBalconyDeck, 0xb9966b],
+      [bldgBalcMat, 0xc2ccd4], [podiumMat, 0xded9cf], [MAT.floorBalconyDeck, 0xa4866a],
       [foliageMats[0], 0x4f7d3b], [foliageMats[1], 0x639048], [foliageMats[2], 0x3e6832], [foliageMats[3], 0x769e54]
     ]) {
       exteriorDayCompMats.push({ mat: m, col: new THREE.Color(hex) });
@@ -443,7 +443,7 @@
   addFloorRect(3.10, 7.65, 5.35, 9.53, -0.004, MAT.tileDolomitFloor, 0.60, 0.60);   // General Bath 60×60
   addFloorRect(3.10, 9.53, 4.90, 11.05, -0.004, MAT.tileDolomitFloor, 0.60, 0.60);  // Laundry Room 60×60
   addFloorRect(0.00, 9.62, 3.05, 11.12, -0.01, slabMat, 1.00, 1.00);                // Mechanical Shaft
-  addFloorRect(5.27, -1.17, 10.68, 1.72, -0.01, MAT.floorBalconyDeck, 1.50, 1.20);  // Sun Balcony 14.34 m2
+  addFloorRect(5.27, -1.17, 10.68, 1.72, -0.01, MAT.floorBalconyDeck, 1.20, 1.20);  // Sun Balcony 14.34 m2 (15×60cm planks)
 
   // Soft sunlit floor glow patches near North vitrine & windows (fade smoothly when shutters close or in Night Mode)
   const sunlightMeshes = [];

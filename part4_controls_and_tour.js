@@ -686,6 +686,18 @@
       break;
     }
 
+    // 0a. If Color Studio Pick Mode ("🎯 דוגם") is active, clicking any customizable item highlights & opens it!
+    if (!isDoubleEvent && typeof colorStudio !== 'undefined' && colorStudio.isPickMode()) {
+      const zHits = raycaster.intersectObjects(colorStudioHitTargets, false);
+      if (zHits.length > 0 && (!solidHit || zHits[0].distance <= solidHit.distance + 0.16)) {
+        const zid = zHits[0].object.userData && zHits[0].object.userData.colorZone;
+        if (zid) {
+          colorStudio.focusZone(zid);
+          return;
+        }
+      }
+    }
+
     // 0. Check Interactive Extendable Console (6-Seat / 10-Seat / Fold) click/tap!
     const cHits = raycaster.intersectObjects(diningHostingSystem.hitTargets, false);
     if (cHits.length > 0 && (mode === 'dollhouse' || !solidHit || cHits[0].distance <= solidHit.distance + 0.45)) {
@@ -996,6 +1008,570 @@
     stopGuidedTour(false);
   });
 
+  // =========================================================================
+  // INTERACTIVE COLOR & FINISH STUDIO (Kitchen, Entry/Living, Master & Rooms)
+  // =========================================================================
+  const colorStudio = (function initColorStudio() {
+    const STORAGE_KEY = 'katchka_apt_3d_color_slots_v1';
+    const PALETTES = {
+      cabinet: [
+        { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' },
+        { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' },
+        { name: 'סהרה חם', type: 'solid', hex: '#cfc2b2' },
+        { name: 'גרייז׳ אבן', type: 'solid', hex: '#bfb8ae' },
+        { name: 'אפור בטון', type: 'solid', hex: '#9ea1a4' },
+        { name: 'מרווה מעושן', type: 'solid', hex: '#9ca899' },
+        { name: 'כחול-אפור', type: 'solid', hex: '#8d9ea8' },
+        { name: 'פחם גרפיט', type: 'solid', hex: '#464a50' },
+        { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(92,64,38,0.13)' },
+        { name: 'אגוז חם', type: 'wood', hex: '#9b7e62', grain: 'rgba(54,36,20,0.20)' },
+        { name: 'אלון מעושן כהה', type: 'wood', hex: '#715d4b', grain: 'rgba(32,20,10,0.28)' }
+      ],
+      wood: [
+        { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' },
+        { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' },
+        { name: 'אלון מולבן', type: 'wood', hex: '#dfd2be', grain: 'rgba(110,92,70,0.10)' },
+        { name: 'אלון דבש', type: 'wood', hex: '#b89164', grain: 'rgba(74,46,20,0.16)' },
+        { name: 'אגוז חם', type: 'wood', hex: '#9d866d', grain: 'rgba(62,44,28,0.16)' },
+        { name: 'עץ כהה מעושן', type: 'wood', hex: '#715d4b', grain: 'rgba(32,20,10,0.28)' },
+        { name: 'אספרסו כהה', type: 'wood', hex: '#4e3d30', grain: 'rgba(18,10,4,0.34)' },
+        { name: 'קשמיר אטום', type: 'solid', hex: '#dcd5cb' },
+        { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' },
+        { name: 'שחור מט', type: 'solid', hex: '#2c3036' }
+      ],
+      fabric: [
+        { name: 'בז׳ חם (מקור)', type: 'fabric', hex: '#cbbba2' },
+        { name: 'שמנת בוקלה', type: 'fabric', hex: '#eae4d8' },
+        { name: 'חול טבעי', type: 'fabric', hex: '#ddd2c0' },
+        { name: 'גרייז׳ אבן', type: 'fabric', hex: '#b5afa6' },
+        { name: 'קאמל עדין', type: 'fabric', hex: '#b78b67' },
+        { name: 'ירוק זית רך', type: 'fabric', hex: '#949c88' },
+        { name: 'כחול פטרול', type: 'fabric', hex: '#6b7f8c' },
+        { name: 'אפור פחם', type: 'fabric', hex: '#585c62' }
+      ]
+    };
+
+    const TABS = [
+      { id: 'kitchen', label: 'מטבח' },
+      { id: 'living',  label: 'סלון וכניסה' },
+      { id: 'master',  label: 'חדר הורים' },
+      { id: 'rooms',   label: 'חדרים' }
+    ];
+
+    const ZONES = [
+      { id: 'kitchenMainCab', tab: 'kitchen', title: 'חזיתות מטבח (כיור, מגירות ותנור)', palette: 'cabinet', mat: () => MAT.kitchenMainCab,
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } },
+      { id: 'kitchenIslandCab', tab: 'kitchen', title: 'חזיתות האי (מגירות וארון חיצוני)', palette: 'cabinet', mat: () => MAT.kitchenIslandCab,
+        linkedTo: 'kitchenMainCab', splitLabel: 'פצל צבע אי',
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } },
+      { id: 'kitchenUpper', tab: 'kitchen', title: 'ארונות עליונים ומדף פתוח', palette: 'wood', mat: () => MAT.kitchenDarkOak,
+        def: { name: 'עץ כהה מעושן', type: 'wood', hex: '#715d4b', grain: 'rgba(32,20,10,0.28)' } },
+      { id: 'islandSeating', tab: 'kitchen', title: 'דופן עץ בישיבת האי (כיסאות בר)', palette: 'wood', mat: () => MAT.islandSeatingWood,
+        def: { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' } },
+
+      { id: 'entryDoors', tab: 'living', title: 'דלתות ארון כניסה / סלון', palette: 'cabinet', mat: () => MAT.entryDoorsCab,
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } },
+      { id: 'entryNiche', tab: 'living', title: 'נישת עץ ומדפים בארון כניסה', palette: 'wood', mat: () => MAT.entryNicheWood,
+        def: { name: 'אגוז חם', type: 'wood', hex: '#9d866d', grain: 'rgba(62,44,28,0.16)' } },
+      { id: 'consoleTable', tab: 'living', title: 'קונסולה נפתחת (סגור ופתוח)', palette: 'wood', mat: () => window._diningConsoleParts && window._diningConsoleParts.consoleOakMat,
+        def: { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' } },
+      { id: 'livingSofa', tab: 'living', title: 'ספה פינתית בסלון', palette: 'fabric', mat: () => MAT.sofaBeige,
+        def: { name: 'בז׳ חם (מקור)', type: 'fabric', hex: '#cbbba2' } },
+      { id: 'livingArmchair', tab: 'living', title: 'כורסה בסלון', palette: 'fabric', mat: () => MAT.livingArmchair,
+        linkedTo: 'livingSofa', splitLabel: 'פצל כורסה',
+        def: { name: 'בז׳ חם (מקור)', type: 'fabric', hex: '#cbbba2' } },
+
+      { id: 'masterWardrobe', tab: 'master', title: 'ארון הזזה (מבואת חדר הורים)', palette: 'cabinet', mat: () => MAT.masterWardrobeCab,
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } },
+      { id: 'masterVanityFronts', tab: 'master', title: 'חזיתות שידת מגירות ופינת איפור', palette: 'cabinet', mat: () => MAT.masterVanityFronts,
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } },
+      { id: 'masterVanityWood', tab: 'master', title: 'משטח עץ (פינת איפור ושידה)', palette: 'wood', mat: () => MAT.masterVanityWood,
+        def: { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' } },
+
+      { id: 'studyWardrobe', tab: 'rooms', title: 'ארון חדר עבודה 2', palette: 'cabinet', mat: () => MAT.studyWardrobeCab,
+        def: { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' } },
+      { id: 'bed3Wardrobe', tab: 'rooms', title: 'ארון חדר שינה 3', palette: 'cabinet', mat: () => MAT.bed3WardrobeCab,
+        def: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' } }
+    ];
+
+    const ZONE_MAP = Object.create(null);
+    ZONES.forEach(z => { ZONE_MAP[z.id] = z; });
+
+    const PRESETS = [
+      { id: 'orig', label: 'מקור', values: {}, splits: {} },
+      {
+        id: 'warmLight', label: 'חם ובהיר',
+        splits: { kitchenIslandCab: false, livingArmchair: false },
+        values: {
+          kitchenMainCab: { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' },
+          kitchenUpper: { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' },
+          islandSeating: { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' },
+          entryDoors: { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' },
+          entryNiche: { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' },
+          consoleTable: { name: 'אלון מולבן', type: 'wood', hex: '#dfd2be', grain: 'rgba(110,92,70,0.10)' },
+          livingSofa: { name: 'שמנת בוקלה', type: 'fabric', hex: '#eae4d8' },
+          masterWardrobe: { name: 'קשמיר (מקור)', type: 'solid', hex: '#dcd5cb' },
+          masterVanityFronts: { name: 'לבן שבור', type: 'solid', hex: '#f2f0ec' },
+          masterVanityWood: { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' }
+        }
+      },
+      {
+        id: 'modernGreige', label: 'גרייז׳ מודרני',
+        splits: { kitchenIslandCab: true, livingArmchair: true },
+        values: {
+          kitchenMainCab: { name: 'גרייז׳ אבן', type: 'solid', hex: '#bfb8ae' },
+          kitchenIslandCab: { name: 'פחם גרפיט', type: 'solid', hex: '#464a50' },
+          kitchenUpper: { name: 'אספרסו כהה', type: 'wood', hex: '#4e3d30', grain: 'rgba(18,10,4,0.34)' },
+          islandSeating: { name: 'אגוז חם', type: 'wood', hex: '#9d866d', grain: 'rgba(62,44,28,0.16)' },
+          entryDoors: { name: 'גרייז׳ אבן', type: 'solid', hex: '#bfb8ae' },
+          entryNiche: { name: 'עץ כהה מעושן', type: 'wood', hex: '#715d4b', grain: 'rgba(32,20,10,0.28)' },
+          consoleTable: { name: 'אגוז חם', type: 'wood', hex: '#9d866d', grain: 'rgba(62,44,28,0.16)' },
+          livingSofa: { name: 'גרייז׳ אבן', type: 'fabric', hex: '#b5afa6' },
+          livingArmchair: { name: 'קאמל עדין', type: 'fabric', hex: '#b78b67' },
+          masterWardrobe: { name: 'גרייז׳ אבן', type: 'solid', hex: '#bfb8ae' },
+          masterVanityFronts: { name: 'גרייז׳ אבן', type: 'solid', hex: '#bfb8ae' },
+          masterVanityWood: { name: 'אגוז חם', type: 'wood', hex: '#9d866d', grain: 'rgba(62,44,28,0.16)' }
+        }
+      },
+      {
+        id: 'sageNatural', label: 'מרווה טבעי',
+        splits: { kitchenIslandCab: false, livingArmchair: true },
+        values: {
+          kitchenMainCab: { name: 'מרווה מעושן', type: 'solid', hex: '#9ca899' },
+          kitchenUpper: { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' },
+          islandSeating: { name: 'אלון בהיר טבעי', type: 'wood', hex: '#d5bd9c', grain: 'rgba(92,64,38,0.11)' },
+          entryDoors: { name: 'סהרה חם', type: 'solid', hex: '#cfc2b2' },
+          entryNiche: { name: 'אלון דבש', type: 'wood', hex: '#b89164', grain: 'rgba(74,46,20,0.16)' },
+          consoleTable: { name: 'אלון דבש', type: 'wood', hex: '#b89164', grain: 'rgba(74,46,20,0.16)' },
+          livingSofa: { name: 'חול טבעי', type: 'fabric', hex: '#ddd2c0' },
+          livingArmchair: { name: 'ירוק זית רך', type: 'fabric', hex: '#949c88' },
+          masterWardrobe: { name: 'סהרה חם', type: 'solid', hex: '#cfc2b2' },
+          masterVanityFronts: { name: 'מרווה מעושן', type: 'solid', hex: '#9ca899' },
+          masterVanityWood: { name: 'אלון טבעי', type: 'wood', hex: '#c7ad8b', grain: 'rgba(95,68,42,0.12)' }
+        }
+      }
+    ];
+
+    const state = {
+      open: false,
+      collapsed: false,
+      pickMode: false,
+      activeTab: 'kitchen',
+      values: Object.create(null),
+      splits: { kitchenIslandCab: false, livingArmchair: false },
+      slots: [null, null, null]
+    };
+
+    ZONES.forEach(z => { state.values[z.id] = Object.assign({}, z.def); });
+
+    // Load saved comparison slots from localStorage safely
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 3) state.slots = parsed;
+      }
+    } catch (_) {}
+
+    function persistSlots() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.slots)); } catch (_) {}
+    }
+
+    const panelEl = document.getElementById('color-studio-panel');
+    const toggleBtn = document.getElementById('btn-color-studio');
+    const pickBtn = document.getElementById('cs-pick-btn');
+    const collapseBtn = document.getElementById('cs-collapse-btn');
+    const closeBtn = document.getElementById('cs-close-btn');
+    const presetsRow = document.getElementById('cs-presets-row');
+    const slotsRow = document.getElementById('cs-slots-row');
+    const tabsRow = document.getElementById('cs-tabs-row');
+    const bodyEl = document.getElementById('cs-body');
+    const shareBtn = document.getElementById('cs-share-btn');
+    const resetAllBtn = document.getElementById('cs-reset-all-btn');
+
+    function applyZone(zoneId, spec, skipRender) {
+      const z = ZONE_MAP[zoneId];
+      if (!z) return;
+      state.values[zoneId] = Object.assign({}, spec);
+      const m = z.mat();
+      if (m) applyStudioFinish(m, state.values[zoneId]);
+      // Propagate to any linked child zone that isn't split!
+      ZONES.forEach(child => {
+        if (child.linkedTo === zoneId && !state.splits[child.id]) {
+          state.values[child.id] = Object.assign({}, spec);
+          const cm = child.mat();
+          if (cm) applyStudioFinish(cm, state.values[child.id]);
+        }
+      });
+      if (!skipRender) {
+        renderBody();
+        renderer.render(scene, camera);
+      }
+    }
+
+    function applyFullSnapshot(snap) {
+      state.splits = Object.assign({ kitchenIslandCab: false, livingArmchair: false }, (snap && snap.splits) || {});
+      ZONES.forEach(z => {
+        const v = (snap && snap.values && snap.values[z.id]) ? snap.values[z.id] : z.def;
+        state.values[z.id] = Object.assign({}, v);
+      });
+      // Enforce linked zones if not split
+      ZONES.forEach(z => {
+        if (z.linkedTo && !state.splits[z.id]) {
+          state.values[z.id] = Object.assign({}, state.values[z.linkedTo]);
+        }
+      });
+      ZONES.forEach(z => {
+        const m = z.mat();
+        if (m) applyStudioFinish(m, state.values[z.id]);
+      });
+      renderBody();
+      renderer.render(scene, camera);
+    }
+
+    function getCompactDiffPayload() {
+      const vals = {};
+      ZONES.forEach(z => {
+        const cur = state.values[z.id];
+        if (!cur) return;
+        if (z.linkedTo && !state.splits[z.id]) return;
+        if (cur.hex !== z.def.hex || cur.type !== z.def.type) {
+          vals[z.id] = { t: cur.type[0], h: cur.hex.replace('#', ''), n: cur.name || '' };
+        }
+      });
+      const sp = {};
+      if (state.splits.kitchenIslandCab) sp.i = 1;
+      if (state.splits.livingArmchair) sp.a = 1;
+      return { v: vals, s: sp };
+    }
+
+    function applyCompactDiffPayload(p) {
+      if (!p || typeof p !== 'object') return;
+      const typeMap = { s: 'solid', w: 'wood', f: 'fabric' };
+      const snap = { values: {}, splits: { kitchenIslandCab: !!(p.s && p.s.i), livingArmchair: !!(p.s && p.s.a) } };
+      if (p.v && typeof p.v === 'object') {
+        Object.keys(p.v).forEach(k => {
+          const z = ZONE_MAP[k];
+          if (!z) return;
+          const entry = p.v[k];
+          const t = typeMap[entry.t] || z.def.type;
+          const hex = '#' + String(entry.h || '').replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+          if (hex.length !== 7) return;
+          const match = (PALETTES[z.palette] || []).find(sw => sw.hex.toLowerCase() === hex.toLowerCase() && sw.type === t);
+          snap.values[k] = match ? Object.assign({}, match) : { name: entry.n || 'מותאם אישית', type: t, hex };
+        });
+      }
+      applyFullSnapshot(snap);
+    }
+
+    function encodeShareParam() {
+      const payload = getCompactDiffPayload();
+      const json = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeShareParam(str) {
+      try {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderPresetsAndSlots() {
+      presetsRow.innerHTML = '<span class="cs-row-label">ערכות:</span>';
+      PRESETS.forEach(pr => {
+        const btn = document.createElement('button');
+        btn.className = 'cs-chip';
+        btn.textContent = pr.label;
+        btn.addEventListener('click', () => {
+          applyFullSnapshot({ values: pr.values, splits: pr.splits });
+          showBriefToast('🎨 הוחלה ערכת גוונים: ' + pr.label);
+        });
+        presetsRow.appendChild(btn);
+      });
+
+      slotsRow.innerHTML = '<span class="cs-row-label">השוואה:</span>';
+      const slotNames = ['אופציה א׳', 'אופציה ב׳', 'אופציה ג׳'];
+      slotNames.forEach((sName, idx) => {
+        const hasData = !!state.slots[idx];
+        const wrap = document.createElement('span');
+        wrap.className = 'cs-slot-wrap' + (hasData ? ' has-data' : '');
+
+        const loadBtn = document.createElement('button');
+        loadBtn.className = 'cs-slot-load';
+        loadBtn.textContent = sName;
+        loadBtn.title = hasData ? 'לחץ לטעינת ' + sName : 'עדיין לא נשמרה ' + sName + ' — לחץ על 💾 לשמירה';
+        loadBtn.addEventListener('click', () => {
+          if (!state.slots[idx]) {
+            state.slots[idx] = { values: JSON.parse(JSON.stringify(state.values)), splits: Object.assign({}, state.splits) };
+            persistSlots();
+            renderPresetsAndSlots();
+            showBriefToast('💾 השילוב הנוכחי נשמר ב-' + sName);
+          } else {
+            applyFullSnapshot(state.slots[idx]);
+            showBriefToast('✨ נטענה ' + sName);
+          }
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'cs-slot-save';
+        saveBtn.textContent = '💾';
+        saveBtn.title = 'שמור את השילוב הנוכחי ב-' + sName;
+        saveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.slots[idx] = { values: JSON.parse(JSON.stringify(state.values)), splits: Object.assign({}, state.splits) };
+          persistSlots();
+          renderPresetsAndSlots();
+          showBriefToast('💾 נשמר ב-' + sName + '!');
+        });
+
+        wrap.appendChild(loadBtn);
+        wrap.appendChild(saveBtn);
+        slotsRow.appendChild(wrap);
+      });
+    }
+
+    function renderTabs() {
+      tabsRow.innerHTML = '';
+      TABS.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'cs-tab' + (state.activeTab === t.id ? ' active' : '');
+        btn.textContent = t.label;
+        btn.addEventListener('click', () => {
+          state.activeTab = t.id;
+          renderTabs();
+          renderBody();
+        });
+        tabsRow.appendChild(btn);
+      });
+    }
+
+    function renderBody(flashZoneId) {
+      bodyEl.innerHTML = '';
+      const tabZones = ZONES.filter(z => z.tab === state.activeTab);
+      tabZones.forEach(z => {
+        const isLinkedChild = !!z.linkedTo && !state.splits[z.id];
+        const cur = state.values[z.id] || z.def;
+        const card = document.createElement('div');
+        card.className = 'cs-zone' + (isLinkedChild ? ' linked-dim' : '') + (flashZoneId === z.id ? ' flash' : '');
+        card.dataset.zoneId = z.id;
+
+        const head = document.createElement('div');
+        head.className = 'cs-zone-head';
+        const titleWrap = document.createElement('div');
+        const tEl = document.createElement('div');
+        tEl.className = 'cs-zone-title';
+        tEl.textContent = z.title;
+        const subEl = document.createElement('div');
+        subEl.className = 'cs-zone-sub';
+        subEl.textContent = isLinkedChild ? ('מסונכרן (' + (cur.name || cur.hex) + ')') : (cur.name || cur.hex);
+        titleWrap.appendChild(tEl);
+        titleWrap.appendChild(subEl);
+
+        const tools = document.createElement('div');
+        tools.className = 'cs-zone-tools';
+        if (z.linkedTo) {
+          const lbl = document.createElement('label');
+          lbl.className = 'cs-link-toggle';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = !!state.splits[z.id];
+          chk.addEventListener('change', () => {
+            state.splits[z.id] = chk.checked;
+            if (!chk.checked) {
+              applyZone(z.id, state.values[z.linkedTo], true);
+            }
+            renderBody();
+            renderer.render(scene, camera);
+          });
+          const sp = document.createElement('span');
+          sp.textContent = z.splitLabel || 'פצל';
+          lbl.appendChild(chk);
+          lbl.appendChild(sp);
+          tools.appendChild(lbl);
+        }
+        const rst = document.createElement('button');
+        rst.className = 'cs-reset-one';
+        rst.textContent = '↺';
+        rst.title = 'אפס פריט זה למקור';
+        rst.addEventListener('click', () => {
+          if (z.linkedTo && !state.splits[z.id]) state.splits[z.id] = true;
+          applyZone(z.id, z.def);
+        });
+        tools.appendChild(rst);
+
+        head.appendChild(titleWrap);
+        head.appendChild(tools);
+        card.appendChild(head);
+
+        if (!isLinkedChild) {
+          const swRow = document.createElement('div');
+          swRow.className = 'cs-swatches';
+          const pal = PALETTES[z.palette] || PALETTES.cabinet;
+          pal.forEach(sw => {
+            const b = document.createElement('button');
+            b.className = 'cs-swatch'
+              + (sw.type === 'wood' ? ' wood-swatch' : (sw.type === 'fabric' ? ' fabric-swatch' : ''))
+              + (cur.hex.toLowerCase() === sw.hex.toLowerCase() && cur.type === sw.type ? ' selected' : '');
+            b.style.backgroundColor = sw.hex;
+            b.title = sw.name;
+            b.setAttribute('aria-label', sw.name);
+            b.addEventListener('click', () => applyZone(z.id, sw));
+            swRow.appendChild(b);
+          });
+
+          // Custom Color Picker preserving the zone's natural finish type — updates in-place so picker stays open while dragging!
+          const cWrap = document.createElement('label');
+          cWrap.className = 'cs-custom-wrap';
+          cWrap.title = 'בחר גוון חופשי מותאם אישית (נשאר פתוח תוך כדי הזזה)';
+          const inp = document.createElement('input');
+          inp.type = 'color';
+          inp.value = cur.hex;
+          inp.addEventListener('input', () => {
+            const customType = (z.palette === 'fabric') ? 'fabric' : (z.palette === 'wood' ? 'wood' : 'solid');
+            const labelTxt = 'מותאם (' + inp.value.toUpperCase() + ')';
+            applyZone(z.id, { name: labelTxt, type: customType, hex: inp.value, liveCustom: true }, true);
+            subEl.textContent = labelTxt;
+            swRow.querySelectorAll('.cs-swatch.selected').forEach(el => el.classList.remove('selected'));
+            // Update linked child subtitle in place without rebuilding DOM!
+            ZONES.forEach(child => {
+              if (child.linkedTo === z.id && !state.splits[child.id]) {
+                const cCard = bodyEl.querySelector('[data-zone-id="' + child.id + '"] .cs-zone-sub');
+                if (cCard) cCard.textContent = 'מסונכרן (' + labelTxt + ')';
+              }
+            });
+            renderer.render(scene, camera);
+          });
+          const dot = document.createElement('span');
+          dot.className = 'cs-custom-dot';
+          dot.textContent = '+';
+          cWrap.appendChild(inp);
+          cWrap.appendChild(dot);
+          swRow.appendChild(cWrap);
+          card.appendChild(swRow);
+        }
+        bodyEl.appendChild(card);
+      });
+
+      if (state.activeTab === 'rooms') {
+        const note = document.createElement('div');
+        note.style.cssText = 'font-size:11px;color:#94a3b8;padding:4px 4px 0;text-align:center;';
+        note.textContent = '🔒 הארון בממ"ד קיים ועובר איתכם — לכן נשאר נעול';
+        bodyEl.appendChild(note);
+      }
+
+      if (flashZoneId) {
+        const targetCard = bodyEl.querySelector('[data-zone-id="' + flashZoneId + '"]');
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          setTimeout(() => targetCard.classList.remove('flash'), 1200);
+        }
+      }
+    }
+
+    function setOpen(val) {
+      state.open = !!val;
+      if (!state.open) {
+        state.pickMode = false;
+        pickBtn.classList.remove('active');
+      }
+      panelEl.classList.toggle('open', state.open);
+      document.body.classList.toggle('color-studio-open', state.open);
+      toggleBtn.classList.toggle('active', state.open);
+    }
+
+    function focusZone(zoneId) {
+      const z = ZONE_MAP[zoneId];
+      if (!z) return;
+      if (z.linkedTo && !state.splits[z.id]) {
+        // Focus the parent or allow user to split directly on child!
+      }
+      state.activeTab = z.tab;
+      state.collapsed = false;
+      panelEl.classList.remove('collapsed');
+      collapseBtn.textContent = '⬇';
+      if (!state.open) setOpen(true);
+      renderTabs();
+      renderBody(z.id);
+      showBriefToast('🎯 נבחר לעריכה: ' + z.title);
+    }
+
+    // Prevent clicks/drags inside the Color Studio drawer from moving the 3D camera
+    ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
+      panelEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    });
+
+    toggleBtn.addEventListener('click', () => setOpen(!state.open));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    collapseBtn.addEventListener('click', () => {
+      state.collapsed = !state.collapsed;
+      panelEl.classList.toggle('collapsed', state.collapsed);
+      collapseBtn.textContent = state.collapsed ? '⬆' : '⬇';
+    });
+    pickBtn.addEventListener('click', () => {
+      state.pickMode = !state.pickMode;
+      pickBtn.classList.toggle('active', state.pickMode);
+      showBriefToast(state.pickMode ? '🎯 מצב דוגם פעיל — לחץ על ארון/ספה/קונסולה בדירה' : '🎯 מצב דוגם כובה — לחיצה רגילה לפתיחת ארונות');
+    });
+    resetAllBtn.addEventListener('click', () => {
+      applyFullSnapshot({ values: {}, splits: {} });
+      showBriefToast('↺ כל הגוונים אופסו למקור');
+    });
+    shareBtn.addEventListener('click', () => {
+      const encoded = encodeShareParam();
+      let shareUrl = '';
+      try {
+        const u = new URL(window.location.href);
+        if (encoded && encoded !== 'eyJ2Ijp7fSwicyI6e319') u.searchParams.set('c', encoded);
+        else u.searchParams.delete('c');
+        shareUrl = u.toString();
+        window.history.replaceState(null, '', shareUrl);
+      } catch (_) {
+        shareUrl = '?c=' + encoded;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl)
+          .then(() => showBriefToast('🔗 הקישור עם השילוב שבחרת הועתק ללוח!'))
+          .catch(() => showBriefToast('🔗 הקישור עודכן בשורת הכתובת!'));
+      } else {
+        showBriefToast('🔗 הקישור עודכן בשורת הכתובת!');
+      }
+    });
+
+    renderPresetsAndSlots();
+    renderTabs();
+    renderBody();
+
+    // Auto-apply shared URL color configuration (?c=...) on page startup!
+    try {
+      const initThemeParam = new URLSearchParams(window.location.search).get('c');
+      if (initThemeParam) {
+        const dec = decodeShareParam(initThemeParam);
+        if (dec) applyCompactDiffPayload(dec);
+      }
+    } catch (_) {}
+
+    return {
+      setOpen,
+      isPickMode: () => state.open && state.pickMode,
+      focusZone,
+      applyZone,
+      applyPreset: (id) => {
+        const pr = PRESETS.find(x => x.id === id);
+        if (pr) applyFullSnapshot({ values: pr.values, splits: pr.splits });
+      },
+      getState: () => ({ values: state.values, splits: state.splits })
+    };
+  })();
+
   // Expose helper hooks for automated testing & upcoming individual light switches
   window.__tourApp = {
     switchToDollhouse: () => { switchToDollhouse(false); renderer.render(scene, camera); },
@@ -1045,6 +1621,7 @@
       if (instant) renderer.render(scene, camera);
     },
     kitchen: kitchenInteractiveSystem,
+    colorStudio,
     circuits: HOME_CIRCUITS,
     startGuidedTour,
     jumpTourToIndex

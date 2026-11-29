@@ -243,6 +243,202 @@
     #tour-step-badge { font-size: 10px; padding: 2px 6px; }
     .tour-icon-btn { width: 31px; height: 31px; font-size: 13px; }
   }
+
+  /* Interactive Color & Finish Studio Drawer */
+  #color-studio-panel {
+    position: fixed; top: 112px; left: 12px; z-index: 26;
+    width: 352px; max-width: calc(100vw - 24px); max-height: calc(100vh - 178px);
+    display: flex; flex-direction: column;
+    background: rgba(18, 22, 29, 0.88);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(223, 192, 149, 0.34);
+    border-radius: 16px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45);
+    color: var(--text-light);
+    transform: translateX(-115%); opacity: 0; pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    overflow: hidden;
+  }
+  #color-studio-panel.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .cs-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    flex-shrink: 0;
+  }
+  .cs-title { font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .cs-head-actions { display: flex; align-items: center; gap: 5px; }
+  .cs-mini-btn {
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08); color: #e2e8f0;
+    font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s;
+  }
+  .cs-mini-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .cs-mini-btn.active {
+    background: rgba(223, 192, 149, 0.24); border-color: var(--gold); color: var(--gold);
+  }
+  .cs-mini-btn.icon-only { padding: 4px 7px; font-size: 12px; }
+  #cs-collapse-btn { display: none; }
+
+  .cs-toolbar {
+    padding: 8px 12px 7px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; gap: 6px;
+    flex-shrink: 0;
+  }
+  .cs-row-strip {
+    display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+  }
+  .cs-row-strip::-webkit-scrollbar { display: none; }
+  .cs-row-label { font-size: 10.5px; color: var(--gold); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .cs-chip {
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.07); color: #e2e8f0;
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    white-space: nowrap; transition: all 0.14s; flex-shrink: 0;
+  }
+  .cs-chip:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .cs-chip.saved { border-color: rgba(223, 192, 149, 0.55); background: rgba(223, 192, 149, 0.14); color: var(--gold); }
+  .cs-slot-wrap {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; padding: 1px 3px 1px 4px; flex-shrink: 0;
+  }
+  .cs-slot-wrap.has-data { border-color: rgba(223, 192, 149, 0.5); background: rgba(223, 192, 149, 0.12); }
+  .cs-slot-load {
+    cursor: pointer; background: none; border: none; color: #e2e8f0;
+    font-size: 11px; font-weight: 600; padding: 2px 5px; white-space: nowrap;
+  }
+  .cs-slot-wrap.has-data .cs-slot-load { color: var(--gold); }
+  .cs-slot-save {
+    cursor: pointer; background: rgba(255,255,255,0.10); border: none; color: #fff;
+    font-size: 10px; padding: 2px 5px; border-radius: 999px; transition: background 0.14s;
+  }
+  .cs-slot-save:hover { background: var(--accent); }
+
+  .cs-tabs {
+    display: flex; gap: 4px; padding: 8px 10px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .cs-tab {
+    flex: 1; cursor: pointer; text-align: center;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.05); color: #cbd5e1;
+    font-size: 11.5px; font-weight: 700; padding: 6px 4px; border-radius: 9px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .cs-tab:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .cs-tab.active {
+    background: linear-gradient(135deg, rgba(207,126,86,0.9), rgba(178,93,54,0.9));
+    border-color: rgba(255,255,255,0.28); color: #fff;
+  }
+
+  .cs-body {
+    flex: 1; overflow-y: auto; padding: 10px 11px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    touch-action: pan-y;
+  }
+  .cs-body::-webkit-scrollbar { width: 5px; }
+  .cs-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 99px; }
+
+  .cs-zone {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 9px 10px;
+    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+  .cs-zone.flash {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(223, 192, 149, 0.35);
+  }
+  .cs-zone.linked-dim { opacity: 0.65; }
+  .cs-zone-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 7px;
+  }
+  .cs-zone-title { font-size: 12.5px; font-weight: 700; color: #fff; }
+  .cs-zone-sub { font-size: 10.5px; color: var(--gold); font-weight: 600; margin-top: 1px; }
+  .cs-zone-tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .cs-link-toggle {
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    font-size: 10.5px; color: #cbd5e1; background: rgba(255,255,255,0.07);
+    padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .cs-link-toggle input { width: 12px; height: 12px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .cs-reset-one {
+    cursor: pointer; background: none; border: none; color: #94a3b8;
+    font-size: 12px; padding: 2px 4px; border-radius: 6px;
+  }
+  .cs-reset-one:hover { color: #fff; background: rgba(255,255,255,0.12); }
+
+  .cs-swatches {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .cs-swatch {
+    position: relative; cursor: pointer;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.22);
+    padding: 0; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.22), 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .cs-swatch:hover { transform: scale(1.12); border-color: rgba(255,255,255,0.75); }
+  .cs-swatch.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgba(0,0,0,0.45);
+    transform: scale(1.1);
+  }
+  .cs-swatch.wood-swatch {
+    background-image: repeating-linear-gradient(90deg, rgba(40,22,8,0.16) 0px, rgba(40,22,8,0.16) 1.5px, transparent 1.5px, transparent 4px);
+  }
+  .cs-swatch.fabric-swatch {
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 3px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px, transparent 1px, transparent 3px);
+  }
+  .cs-custom-wrap {
+    position: relative; width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px dashed rgba(223, 192, 149, 0.7);
+    background: conic-gradient(#e67e73, #f0c975, #87c491, #7aa8d6, #b78ad4, #e67e73);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden;
+  }
+  .cs-custom-wrap input[type="color"] {
+    position: absolute; inset: -6px; width: 40px; height: 40px;
+    opacity: 0; cursor: pointer; border: none;
+  }
+  .cs-custom-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: rgba(18,22,29,0.85); color: #fff; font-size: 9px;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+
+  .cs-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 11px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    background: rgba(12, 15, 20, 0.45);
+    flex-shrink: 0;
+  }
+  .cs-foot-note { font-size: 10.5px; color: #94a3b8; }
+
+  @media (max-width: 768px) {
+    #color-studio-panel {
+      top: auto; bottom: 0; left: 0; right: 0;
+      width: 100%; max-width: 100vw; max-height: 50vh;
+      border-radius: 18px 18px 0 0; border-bottom: none;
+      transform: translateY(108%);
+    }
+    #color-studio-panel.open { transform: translateY(0); }
+    #color-studio-panel.collapsed { max-height: 46px; }
+    #color-studio-panel.collapsed .cs-toolbar,
+    #color-studio-panel.collapsed .cs-tabs,
+    #color-studio-panel.collapsed .cs-body,
+    #color-studio-panel.collapsed .cs-foot { display: none; }
+    #cs-collapse-btn { display: inline-flex; }
+    body.color-studio-open #live-room-pill { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -264,6 +460,7 @@
       <button id="btn-fps" class="btn active">🚶 הליכה</button>
       <button id="btn-shutters" class="btn" title="הורדה / העלאה של תריסי הגלילה בכל החלונות">🪟 תריסים</button>
       <button id="btn-night-mode" class="btn" title="מעבר בין מצב יום למצב לילה (תאורת בית בלבד)">🌙 לילה</button>
+      <button id="btn-color-studio" class="btn" title="סטודיו גוונים אינטראקטיבי לארונות, מטבח, ספות ונגרות">🎨 גוונים</button>
       <label class="invert-toggle" title="היפוך כיוון הזזת המבט בגרירה (אינברט)">
         <input type="checkbox" id="chk-invert-look" />
         <span>אינברט</span>
@@ -276,6 +473,31 @@
     <div id="room-strip"></div>
   </div>
 </div>
+
+<!-- Collapsible Interactive Color & Finish Studio Drawer -->
+<aside id="color-studio-panel" aria-label="התאמת גוונים בדירה">
+  <div class="cs-head">
+    <div class="cs-title">🎨 התאמת גוונים</div>
+    <div class="cs-head-actions">
+      <button id="cs-pick-btn" class="cs-mini-btn" title="כשפעיל, לחיצה על רהיט/ארון בדירה פותחת מיד את הגוון שלו">🎯 דוגם</button>
+      <button id="cs-collapse-btn" class="cs-mini-btn icon-only" title="מזער / הרחב">⬇</button>
+      <button id="cs-close-btn" class="cs-mini-btn icon-only" title="סגור">✕</button>
+    </div>
+  </div>
+  <div class="cs-toolbar">
+    <div class="cs-row-strip" id="cs-presets-row"></div>
+    <div class="cs-row-strip" id="cs-slots-row"></div>
+  </div>
+  <div class="cs-tabs" id="cs-tabs-row"></div>
+  <div class="cs-body" id="cs-body"></div>
+  <div class="cs-foot">
+    <span class="cs-foot-note">ריצוף, שיש וממ"ד נעולים</span>
+    <div style="display:flex;gap:5px;">
+      <button id="cs-share-btn" class="cs-mini-btn" title="העתק קישור שפותח את הדירה בדיוק עם הגוונים האלו">🔗 שתף</button>
+      <button id="cs-reset-all-btn" class="cs-mini-btn" title="איפוס כל הגוונים למקור">↺ איפוס</button>
+    </div>
+  </div>
+</aside>
 
 <!-- Compact Guided Tour Mini-Bar -->
 <div id="tour-card">
@@ -385,7 +607,7 @@
   }
 
   function createWoodPlankTexture(opts) {
-    const w = 512, h = 512;
+    const w = opts.size || 512, h = opts.size || 512;
     const c = makeCanvas(w, h);
     const ctx = c.getContext('2d');
     ctx.fillStyle = opts.base || '#d4bc9b';
@@ -395,26 +617,100 @@
     let seed = opts.seed || 101;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
+    const baseHex = opts.base || '#d4bc9b';
     for (let r = 0; r < rows; r++) {
       const y0 = r * ph;
-      const offset = (r % 3) * (w / 3);
-      for (let seg = -1; seg < 3; seg++) {
-        const x0 = seg * (w / 2) + offset;
-        const pw = w / 2;
-        ctx.fillStyle = shiftHex(opts.base || '#d4bc9b', (rnd() - 0.5) * 14);
-        ctx.fillRect(x0, y0, pw, ph);
-        // Wood grain lines
-        for (let g = 0; g < 22; g++) {
-          ctx.strokeStyle = rnd() > 0.5 ? 'rgba(115,82,48,0.08)' : 'rgba(255,245,230,0.07)';
-          ctx.lineWidth = 0.8 + rnd() * 1.4;
-          const gy = y0 + rnd() * ph;
+      const pw = w / 2;
+      // Seamless 1/4-plank stagger wraps cleanly around [0..w] with zero mismatch!
+      const staggerSteps = [0, 0.25, 0.50, 0.75];
+      const offset = staggerSteps[r % 4] * pw;
+      const rowPlanks = [];
+      for (let p = 0; p < 2; p++) {
+        const vAmp = opts.variation || 12;
+        rowPlanks.push({
+          vDelta: (rnd() - 0.5) * vAmp,
+          wash: (rnd() > 0.5 ? 1 : -1) * (5 + rnd() * 6),
+          seedSnap: seed
+        });
+        rnd(); rnd();
+      }
+      for (let seg = -1; seg <= 2; seg++) {
+        const x0 = seg * pw + offset;
+        if (x0 + pw <= 0 || x0 >= w) continue;
+        const pIdx = ((seg % 2) + 2) % 2;
+        const pInfo = rowPlanks[pIdx];
+        // Deterministic per-plank RNG so wrap-around copies draw identical grain at left & right edges!
+        let pSeed = (pInfo.seedSnap + r * 997 + pIdx * 131) >>> 0;
+        const pRnd = () => { pSeed = (pSeed * 1664525 + 1013904223) % 4294967296; return pSeed / 4294967296; };
+
+        if (opts.rustic) {
+          // Gentle natural tonal transition along the 60cm porcelain plank (V2 plank variation)
+          const grad = ctx.createLinearGradient(x0, y0, x0 + pw, y0);
+          grad.addColorStop(0.0, shiftHex(baseHex, pInfo.vDelta + pInfo.wash));
+          grad.addColorStop(0.5, shiftHex(baseHex, pInfo.vDelta));
+          grad.addColorStop(1.0, shiftHex(baseHex, pInfo.vDelta - pInfo.wash * 0.8));
+          ctx.fillStyle = grad;
+          ctx.fillRect(x0, y0, pw, ph);
+
+          ctx.save();
           ctx.beginPath();
-          ctx.moveTo(x0, gy);
-          ctx.bezierCurveTo(x0 + pw * 0.33, gy + (rnd() - 0.5) * 4, x0 + pw * 0.66, gy + (rnd() - 0.5) * 4, x0 + pw, gy);
-          ctx.stroke();
+          ctx.rect(x0, y0, pw, ph);
+          ctx.clip();
+
+          // Soft subtle oak grain washes (no harsh dark zebra bands)
+          for (let b = 0; b < 5; b++) {
+            const by = y0 + pRnd() * ph;
+            const bh = ph * (0.10 + pRnd() * 0.16);
+            ctx.fillStyle = pRnd() > 0.45 ? 'rgba(92,66,42,0.05)' : 'rgba(214,198,178,0.05)';
+            ctx.fillRect(x0, by, pw, bh);
+          }
+
+          // Fine matte fibrous weathered oak lines
+          for (let g = 0; g < 44; g++) {
+            const dark = pRnd() > 0.35;
+            ctx.strokeStyle = dark
+              ? `rgba(82,58,36,${(0.08 + pRnd() * 0.10).toFixed(2)})`
+              : `rgba(216,202,184,${(0.06 + pRnd() * 0.06).toFixed(2)})`;
+            ctx.lineWidth = (0.7 + pRnd() * 1.1) * (w / 512);
+            const gy = y0 + pRnd() * ph;
+            const bend = (pRnd() - 0.5) * ph * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(x0, gy);
+            ctx.bezierCurveTo(x0 + pw * 0.32, gy + bend, x0 + pw * 0.68, gy - bend * 0.5, x0 + pw, gy + bend * 0.25);
+            ctx.stroke();
+          }
+
+          // Subtle natural oak cathedral arches (nested U-grain)
+          const ax = x0 + pw * (0.22 + pRnd() * 0.56);
+          const ay = y0 + ph * (0.28 + pRnd() * 0.44);
+          const dir = pRnd() > 0.5 ? 1 : -1;
+          const maxRx = pw * (0.20 + pRnd() * 0.20);
+          const maxRy = ph * (0.22 + pRnd() * 0.22);
+          for (let ring = 1; ring <= 4; ring++) {
+            const t = ring / 4;
+            ctx.strokeStyle = `rgba(78,54,34,${(0.14 - t * 0.02).toFixed(2)})`;
+            ctx.lineWidth = (1.0 + (1 - t) * 0.7) * (w / 512);
+            ctx.beginPath();
+            ctx.moveTo(ax - dir * maxRx * t, ay - maxRy * t * 0.65);
+            ctx.quadraticCurveTo(ax + dir * maxRx * t * 0.85, ay, ax - dir * maxRx * t, ay + maxRy * t * 0.65);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = shiftHex(baseHex, pInfo.vDelta);
+          ctx.fillRect(x0, y0, pw, ph);
+          for (let g = 0; g < 22; g++) {
+            ctx.strokeStyle = pRnd() > 0.5 ? 'rgba(115,82,48,0.08)' : 'rgba(255,245,230,0.07)';
+            ctx.lineWidth = 0.8 + pRnd() * 1.4;
+            const gy = y0 + pRnd() * ph;
+            ctx.beginPath();
+            ctx.moveTo(x0, gy);
+            ctx.bezierCurveTo(x0 + pw * 0.33, gy + (pRnd() - 0.5) * 4, x0 + pw * 0.66, gy + (pRnd() - 0.5) * 4, x0 + pw, gy);
+            ctx.stroke();
+          }
         }
         ctx.strokeStyle = opts.grout || 'rgba(95,72,48,0.28)';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = opts.groutWidth || 1.6;
         ctx.strokeRect(x0, y0, pw, ph);
       }
     }
@@ -705,8 +1001,11 @@
       roughness: 0.46, envMapIntensity: 0.25
     }),
     floorBalconyDeck: new THREE.MeshStandardMaterial({
-      map: createWoodPlankTexture({ base: '#b9966b', rows: 8, grout: 'rgba(72,64,54,0.42)', repeatX: 1, repeatY: 1, seed: 89 }),
-      roughness: 0.56, envMapIntensity: 0.22
+      map: createWoodPlankTexture({
+        base: '#a4866a', rows: 8, size: 1024, rustic: true, variation: 12,
+        grout: 'rgba(72,56,42,0.46)', groutWidth: 2.2, repeatX: 1, repeatY: 1, seed: 89
+      }),
+      roughness: 0.66, envMapIntensity: 0.20
     }),
     // BOOST NATURAL ASH: smooth, uniform, slightly lighter warm greige-taupe (zero dark/light blotches!)
     tileMasterAshFloor: new THREE.MeshStandardMaterial({
@@ -838,6 +1137,93 @@
     parkGrass: new THREE.MeshStandardMaterial({ map: createParkGrassTexture(), roughness: 0.92, envMapIntensity: 0.12 }),
     lampGlow: new THREE.MeshStandardMaterial({ color: 0xfff6e3, emissive: 0xffdfab, emissiveIntensity: 1.2, roughness: 0.25 })
   };
+
+  // Dedicated Independent Customizable Materials (split so changing one room/unit never affects another!)
+  MAT.kitchenMainCab    = MAT.cabinetCashmere.clone();
+  MAT.kitchenIslandCab  = MAT.cabinetCashmere.clone();
+  MAT.islandSeatingWood = new THREE.MeshStandardMaterial({
+    map: createWoodGrainVertical('#d5bd9c', 'rgba(92,64,38,0.11)'),
+    emissive: 0xc9af8b, emissiveIntensity: 0.08,
+    roughness: 0.45, envMapIntensity: 0.26
+  });
+  MAT.islandSeatingWood.userData.studioSoftEmissive = 0.08;
+  MAT.entryDoorsCab     = MAT.cabinetCashmere.clone();
+  MAT.entryNicheWood    = MAT.cabinetOak.clone();
+  MAT.livingArmchair    = MAT.sofaBeige.clone();
+  MAT.masterWardrobeCab = MAT.cabinetCashmere.clone();
+  MAT.masterVanityFronts = MAT.cabinetCashmere.clone();
+  MAT.masterVanityWood  = MAT.lightNaturalOak.clone();
+  MAT.studyWardrobeCab  = MAT.doorInteriorWhite.clone();
+  MAT.bed3WardrobeCab   = MAT.cabinetCashmere.clone();
+
+  const _studioTexCache = Object.create(null);
+  let _neutralWoodTex = null;
+  let _neutralFabricTex = null;
+  function applyStudioFinish(mat, spec) {
+    if (!mat || !spec) return;
+    const hex = spec.hex || '#dcd5cb';
+    if (spec.type === 'wood') {
+      if (spec.liveCustom) {
+        if (!_neutralWoodTex) _neutralWoodTex = createWoodGrainVertical('#ffffff', 'rgba(68,42,18,0.22)');
+        mat.map = _neutralWoodTex;
+        mat.bumpMap = null;
+        mat.color.set(hex);
+      } else {
+        const grain = spec.grain || 'rgba(48,30,14,0.20)';
+        const key = 'wood|' + hex + '|' + grain;
+        if (!_studioTexCache[key]) _studioTexCache[key] = createWoodGrainVertical(hex, grain);
+        mat.map = _studioTexCache[key];
+        mat.bumpMap = null;
+        mat.color.set(0xffffff);
+      }
+      mat.roughness = spec.roughness != null ? spec.roughness : 0.48;
+      mat.envMapIntensity = 0.22;
+      if (mat.userData && mat.userData.studioSoftEmissive) {
+        mat.emissive.set(hex);
+        mat.emissiveIntensity = mat.userData.studioSoftEmissive;
+      }
+    } else if (spec.type === 'fabric') {
+      if (spec.liveCustom) {
+        if (!_neutralFabricTex) _neutralFabricTex = createWovenFabricTexture('#ffffff', 10, 10, 919);
+        mat.map = _neutralFabricTex;
+        mat.bumpMap = _neutralFabricTex;
+        mat.bumpScale = 0.009;
+        mat.color.set(hex);
+      } else {
+        const key = 'fabric|' + hex;
+        if (!_studioTexCache[key]) _studioTexCache[key] = createWovenFabricTexture(hex, 10, 10, 919);
+        mat.map = _studioTexCache[key];
+        mat.bumpMap = _studioTexCache[key];
+        mat.bumpScale = 0.009;
+        mat.color.set(0xffffff);
+      }
+      mat.roughness = 0.88;
+      mat.envMapIntensity = 0.14;
+    } else {
+      mat.map = null;
+      mat.bumpMap = null;
+      mat.color.set(hex);
+      mat.roughness = spec.roughness != null ? spec.roughness : 0.40;
+      mat.envMapIntensity = 0.28;
+      if (mat.userData && mat.userData.studioSoftEmissive) {
+        mat.emissive.set(hex);
+        mat.emissiveIntensity = mat.userData.studioSoftEmissive * 0.5;
+      }
+    }
+    mat.needsUpdate = true;
+  }
+
+  const colorStudioHitTargets = [];
+  function tagColorZone(obj, zoneId) {
+    if (!obj || !zoneId) return obj;
+    obj.traverse(c => {
+      if (c.isMesh) {
+        c.userData.colorZone = zoneId;
+        colorStudioHitTargets.push(c);
+      }
+    });
+    return obj;
+  }
 
 /* PART2_ARCHITECTURE_PLACEHOLDER */
 /* PART3_FURNITURE_PLACEHOLDER */
